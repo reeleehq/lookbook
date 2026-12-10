@@ -1,4 +1,4 @@
-> built 2026-11-23 06:40 UTC from 6f856e7 (main) · lookbook 0.0.13. Details: build_info.json
+> built 2026-12-10 18:01 UTC from 7f13a53 (main) · lookbook 0.0.14. Details: build_info.json
 
 # index.html.md
 
@@ -3282,7 +3282,7 @@ Values flow as `Annotation <-> dict`.
 
 # About this build
 
-This documentation was built on **2026-11-23 06:40 UTC** from commit <a href="https://github.com/reeleehq/lookbook/commit/6f856e706b7a3f092fb5a07f9777b883c4bea4ce"><code>6f856e7</code></a> on branch <code>main</code>, for **lookbook 0.0.13** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 18:01 UTC** from commit <a href="https://github.com/reeleehq/lookbook/commit/7f13a53cf4aaef0c29338606e570c1f58f699944"><code>7f13a53</code></a> on branch <code>main</code>, for **lookbook 0.0.14** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -3291,7 +3291,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/lookbook/commit/6f856e706b7a3f092fb5a07f9777b883c4bea4ce"><code>6f856e706b7a3f092fb5a07f9777b883c4bea4ce</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/lookbook/commit/7f13a53cf4aaef0c29338606e570c1f58f699944"><code>7f13a53cf4aaef0c29338606e570c1f58f699944</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -3302,15 +3302,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/lookbook</code>                                                             |
-| Run          | <a href="https://github.com/reeleehq/lookbook/actions/runs/45125487229">45125487229</a>    |
+| Run          | <a href="https://github.com/reeleehq/lookbook/actions/runs/48610474356">48610474356</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>6f856e706b7a3f092fb5a07f9777b883c4bea4ce</code> (in the history of the built commit) |
+| Event commit | <code>7f13a53cf4aaef0c29338606e570c1f58f699944</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.23  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -3329,14 +3329,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/lookbook/0.0.13/">0.0.13</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/lookbook/0.0.14/">0.0.14</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/lookbook && cd lookbook
-git checkout 6f856e706b7a3f092fb5a07f9777b883c4bea4ce
-pip install "epythet==0.2.23"
+git checkout 7f13a53cf4aaef0c29338606e570c1f58f699944
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
@@ -3361,70 +3361,70 @@ Skills are folders holding a `SKILL.md` (the [Agent Skills](https://agentskills.
 
 Use when adding a new per-image metric (scorer) to lookbook — wrapping a model from pyiqa/insightface/CLIP, adding technical metrics like noise or compression detection, or any “score one image” annotation producer. Triggers on “add a scorer”, “wrap pyiqa model X”, “add a metric for Y”, “score images by Z”.
 
-Source: [`.claude/skills/lookbook-add-scorer`](https://github.com/thorwhalen/lookbook/tree/HEAD/.claude/skills/lookbook-add-scorer).
+Source: [`.claude/skills/lookbook-add-scorer`](https://github.com/reeleehq/lookbook/tree/HEAD/.claude/skills/lookbook-add-scorer).
 
 ### `lookbook-add-selector`
 
 Use when adding a new selector to lookbook — wrapping an apricot submodular function, building a quota/constraint selector, integrating DPPy, or implementing a custom set-selection algorithm. Triggers on “add a selector”, “wrap a submodular function”, “quota-aware selection”, “DPP selector”, “custom set selection”.
 
-Source: [`.claude/skills/lookbook-add-selector`](https://github.com/thorwhalen/lookbook/tree/HEAD/.claude/skills/lookbook-add-selector).
+Source: [`.claude/skills/lookbook-add-selector`](https://github.com/reeleehq/lookbook/tree/HEAD/.claude/skills/lookbook-add-selector).
 
 ### `lookbook-curate`
 
 Use when the user wants to curate a folder of images into a smaller training set — for character LoRAs, product LoRAs, style LoRAs, or any “pick K best from N candidates” image-selection task. Triggers on “curate these images”, “pick K for LoRA training”, “choose images for character LoRA”, “filter my photo dump”, “select diverse training images”, “build a training set”. Also use to drive lookbook over MCP/HTTP from an agent.
 
-Source: [`.claude/skills/lookbook-curate`](https://github.com/thorwhalen/lookbook/tree/HEAD/.claude/skills/lookbook-curate).
+Source: [`.claude/skills/lookbook-curate`](https://github.com/reeleehq/lookbook/tree/HEAD/.claude/skills/lookbook-curate).
 
 ### `lookbook-dev`
 
 Use when developing or modifying the lookbook package — extending the curation pipeline, adding scorers/selectors/embedders, working with the manifest, swapping storage backends. Triggers on lookbook architecture questions, “how do I add a scorer”, “where does the manifest live”, “what’s the registry pattern”, or any work inside the lookbook repo.
 
-Source: [`.claude/skills/lookbook-dev`](https://github.com/thorwhalen/lookbook/tree/HEAD/.claude/skills/lookbook-dev).
+Source: [`.claude/skills/lookbook-dev`](https://github.com/reeleehq/lookbook/tree/HEAD/.claude/skills/lookbook-dev).
 
 ### `lookbook-diagnose`
 
 Use after a lookbook curation run to interpret the result, explain why specific images were dropped or kept, query the manifest for provenance, or read cluster-coverage diagnoses. Triggers on “why was this image rejected”, “what’s missing from my training set”, “explain the curation report”, “this image was dropped — why”, “what coverage gaps does my set have”.
 
-Source: [`.claude/skills/lookbook-diagnose`](https://github.com/thorwhalen/lookbook/tree/HEAD/.claude/skills/lookbook-diagnose).
+Source: [`.claude/skills/lookbook-diagnose`](https://github.com/reeleehq/lookbook/tree/HEAD/.claude/skills/lookbook-diagnose).
 
 ### `lookbook-http`
 
 Use when working on lookbook’s HTTP surface — adding a new endpoint, debugging a route, configuring the server (host/port/data-root), or wiring a frontend/agent client. Triggers on lookbook.http questions, “add an endpoint”, “new HTTP route”, “lookbook serve”, “FastAPI app”, or work in lookbook/http.py.
 
-Source: [`.claude/skills/lookbook-http`](https://github.com/thorwhalen/lookbook/tree/HEAD/.claude/skills/lookbook-http).
+Source: [`.claude/skills/lookbook-http`](https://github.com/reeleehq/lookbook/tree/HEAD/.claude/skills/lookbook-http).
 
 ### `lookbook-profile`
 
 Use when adding a new subject profile to lookbook (product, scene, style, brand, font, …). A profile is a YAML file that bundles scorers, embedders, filters, a selector, and constraints into a named recipe. Triggers on “add a profile for X”, “support product LoRAs”, “scene profile”, “style LoRA recipe”, “new subject type”, or work in lookbook/profiles/.
 
-Source: [`.claude/skills/lookbook-profile`](https://github.com/thorwhalen/lookbook/tree/HEAD/.claude/skills/lookbook-profile).
+Source: [`.claude/skills/lookbook-profile`](https://github.com/reeleehq/lookbook/tree/HEAD/.claude/skills/lookbook-profile).
 
 ### `lookbook-recipe`
 
 Use when the user wants to customize a lookbook curation pipeline beyond what the built-in recipes / profiles provide — overriding filter thresholds, swapping selectors, adjusting quotas, building a one-off recipe inline. Triggers on “different defaults”, “custom scorer weights”, “skip aesthetic scoring”, “build my own pipeline”, “tweak the funnel”, “override the threshold”, “what-if reweighting”.
 
-Source: [`.claude/skills/lookbook-recipe`](https://github.com/thorwhalen/lookbook/tree/HEAD/.claude/skills/lookbook-recipe).
+Source: [`.claude/skills/lookbook-recipe`](https://github.com/reeleehq/lookbook/tree/HEAD/.claude/skills/lookbook-recipe).
 
 ### `lookbook-storage`
 
 Use when working on lookbook persistence — swapping storage backends (filesystem, SQLite, S3, Mongo, Redis), debugging the manifest, designing a new store codec, or wiring stores for tests. Triggers on questions about lookbook.store, get_stores(), the repository pattern, manifest persistence, or “where does lookbook save its data”.
 
-Source: [`.claude/skills/lookbook-storage`](https://github.com/thorwhalen/lookbook/tree/HEAD/.claude/skills/lookbook-storage).
+Source: [`.claude/skills/lookbook-storage`](https://github.com/reeleehq/lookbook/tree/HEAD/.claude/skills/lookbook-storage).
 
 ## Instruction files
 
 Files agents read before working in this repository.
 
-- [`CLAUDE.md`](https://github.com/thorwhalen/lookbook/tree/HEAD/CLAUDE.md): read by Claude Code
+- [`CLAUDE.md`](https://github.com/reeleehq/lookbook/tree/HEAD/CLAUDE.md): read by Claude Code
 
 ## Machine-readable documentation
 
 This site publishes the same documentation in forms that fit an agent’s context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/lookbook/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`lookbook.md`](https://thorwhalen.github.io/lookbook/lookbook.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/lookbook/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`lookbook.md`](https://reeleehq.github.io/lookbook/lookbook.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page’s `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/lookbook/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/lookbook/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
 
 
 # api.html.md

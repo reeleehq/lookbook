@@ -48,7 +48,7 @@
     <div class="hidden mr-4 md:flex">
       <a href="../../index.html" class="flex items-center mr-6"><span class="hidden font-bold sm:inline-block text-clip whitespace-nowrap">lookbook</span>
       </a><nav class="flex items-center gap-6 text-sm font-medium">
-        <a href="https://github.com/thorwhalen/lookbook" class="transition-colors hover:text-foreground/80 text-foreground/60" rel="noopener nofollow">GitHub</a>
+        <a href="https://github.com/reeleehq/lookbook" class="transition-colors hover:text-foreground/80 text-foreground/60" rel="noopener nofollow">GitHub</a>
       </nav></div><button
       class="inline-flex items-center justify-center h-10 px-0 py-2 mr-2 text-base font-medium transition-colors rounded-md hover:text-accent-foreground hover:bg-transparent md:hidden"
       type="button" @click="showSidebar = true">
@@ -109,7 +109,7 @@
 
     <div class="relative overflow-hidden md:overflow-auto my-4 md:my-0">
       <div class="overflow-y-auto h-full w-full relative pr-6"><nav class="flex md:hidden flex-col font-medium mt-4">
-  <a href="https://github.com/thorwhalen/lookbook" rel="nofollow noopener">GitHub</a>
+  <a href="https://github.com/reeleehq/lookbook" rel="nofollow noopener">GitHub</a>
 </nav><nav class="table w-full min-w-full my-6 lg:my-8">
   <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../api.html">API reference</a><ul>
@@ -255,35 +255,38 @@
 <a class="viewcode-back" href="../../_autosummary/lookbook.registry.html#lookbook.registry.register_filter">[docs]</a>
 </span><span id="line-70"><span class="k">def</span><span class="w"> </span><span class="nf">register_filter</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
 </span><span id="line-71"><span class="w">    </span><span class="sd">"""Decorator: register a filter under ``name``."""</span>
-</span><span id="line-72">    <span class="k">def</span><span class="w"> </span><span class="nf">deco</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
-</span><span id="line-73">        <span class="n">filters</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="line-74">        <span class="k">return</span> <span class="n">obj</span>
-</span><span id="line-75">
-</span><span id="line-76">    <span class="k">return</span> <span class="n">deco</span></div>
+</span><span id="line-72">
+</span><span id="line-73">    <span class="k">def</span><span class="w"> </span><span class="nf">deco</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
+</span><span id="line-74">        <span class="n">filters</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="line-75">        <span class="k">return</span> <span class="n">obj</span>
+</span><span id="line-76">
+</span><span id="line-77">    <span class="k">return</span> <span class="n">deco</span></div>
 
-</span><span id="line-77">
 </span><span id="line-78">
+</span><span id="line-79">
 <div class="viewcode-block" id="register_embedder">
 <a class="viewcode-back" href="../../_autosummary/lookbook.registry.html#lookbook.registry.register_embedder">[docs]</a>
-</span><span id="line-79"><span class="k">def</span><span class="w"> </span><span class="nf">register_embedder</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-</span><span id="line-80"><span class="w">    </span><span class="sd">"""Decorator: register an embedder under ``name``."""</span>
-</span><span id="line-81">    <span class="k">def</span><span class="w"> </span><span class="nf">deco</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
-</span><span id="line-82">        <span class="n">embedders</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="line-83">        <span class="k">return</span> <span class="n">obj</span>
-</span><span id="line-84">
-</span><span id="line-85">    <span class="k">return</span> <span class="n">deco</span></div>
-
+</span><span id="line-80"><span class="k">def</span><span class="w"> </span><span class="nf">register_embedder</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
+</span><span id="line-81"><span class="w">    </span><span class="sd">"""Decorator: register an embedder under ``name``."""</span>
+</span><span id="line-82">
+</span><span id="line-83">    <span class="k">def</span><span class="w"> </span><span class="nf">deco</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
+</span><span id="line-84">        <span class="n">embedders</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="line-85">        <span class="k">return</span> <span class="n">obj</span>
 </span><span id="line-86">
-</span><span id="line-87">
+</span><span id="line-87">    <span class="k">return</span> <span class="n">deco</span></div>
+
+</span><span id="line-88">
+</span><span id="line-89">
 <div class="viewcode-block" id="register_selector">
 <a class="viewcode-back" href="../../_autosummary/lookbook.registry.html#lookbook.registry.register_selector">[docs]</a>
-</span><span id="line-88"><span class="k">def</span><span class="w"> </span><span class="nf">register_selector</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-</span><span id="line-89"><span class="w">    </span><span class="sd">"""Decorator: register a selector under ``name``."""</span>
-</span><span id="line-90">    <span class="k">def</span><span class="w"> </span><span class="nf">deco</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
-</span><span id="line-91">        <span class="n">selectors</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="line-92">        <span class="k">return</span> <span class="n">obj</span>
-</span><span id="line-93">
-</span><span id="line-94">    <span class="k">return</span> <span class="n">deco</span></div>
+</span><span id="line-90"><span class="k">def</span><span class="w"> </span><span class="nf">register_selector</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
+</span><span id="line-91"><span class="w">    </span><span class="sd">"""Decorator: register a selector under ``name``."""</span>
+</span><span id="line-92">
+</span><span id="line-93">    <span class="k">def</span><span class="w"> </span><span class="nf">deco</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
+</span><span id="line-94">        <span class="n">selectors</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="line-95">        <span class="k">return</span> <span class="n">obj</span>
+</span><span id="line-96">
+</span><span id="line-97">    <span class="k">return</span> <span class="n">deco</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -298,7 +301,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=9fc46840"></script>
+    <script src="../../_static/documentation_options.js?v=544df88d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

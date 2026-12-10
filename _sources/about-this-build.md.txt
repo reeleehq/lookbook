@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-11-23 06:40 UTC** from commit <a href="https://github.com/reeleehq/lookbook/commit/6f856e706b7a3f092fb5a07f9777b883c4bea4ce"><code>6f856e7</code></a> on branch <code>main</code>, for **lookbook 0.0.13** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 18:01 UTC** from commit <a href="https://github.com/reeleehq/lookbook/commit/7f13a53cf4aaef0c29338606e570c1f58f699944"><code>7f13a53</code></a> on branch <code>main</code>, for **lookbook 0.0.14** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/lookbook/commit/6f856e706b7a3f092fb5a07f9777b883c4bea4ce"><code>6f856e706b7a3f092fb5a07f9777b883c4bea4ce</code></a> |
+| Commit | <a href="https://github.com/reeleehq/lookbook/commit/7f13a53cf4aaef0c29338606e570c1f58f699944"><code>7f13a53cf4aaef0c29338606e570c1f58f699944</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,15 +26,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>reeleehq/lookbook</code> |
-| Run | <a href="https://github.com/reeleehq/lookbook/actions/runs/45125487229">45125487229</a> |
+| Run | <a href="https://github.com/reeleehq/lookbook/actions/runs/48610474356">48610474356</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>6f856e706b7a3f092fb5a07f9777b883c4bea4ce</code> (in the history of the built commit) |
+| Event commit | <code>7f13a53cf4aaef0c29338606e570c1f58f699944</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.23 |
+| epythet | 0.2.26 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +53,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/lookbook/0.0.13/">0.0.13</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/lookbook/0.0.14/">0.0.14</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/lookbook && cd lookbook
-git checkout 6f856e706b7a3f092fb5a07f9777b883c4bea4ce
-pip install "epythet==0.2.23"
+git checkout 7f13a53cf4aaef0c29338606e570c1f58f699944
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
