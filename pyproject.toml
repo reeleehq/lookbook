@@ -39,9 +39,9 @@ text = "mit"
 lookbook = "lookbook.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/thorwhalen/lookbook"
-Repository = "https://github.com/thorwhalen/lookbook"
-Documentation = "https://thorwhalen.github.io/lookbook"
+Homepage = "https://github.com/reeleehq/lookbook"
+Repository = "https://github.com/reeleehq/lookbook"
+Documentation = "https://reeleehq.github.io/lookbook"
 
 [project.optional-dependencies]
 dev = [
