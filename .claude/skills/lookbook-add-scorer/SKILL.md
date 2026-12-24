@@ -156,10 +156,7 @@ to the right pip extras:
 try:
     import pyiqa
 except ImportError as e:
-    raise ImportError(
-        "musiq scorer requires pyiqa. "
-        "`pip install pyiqa`."
-    ) from e
+    raise ImportError("musiq scorer requires pyiqa. `pip install pyiqa`.") from e
 ```
 
 ### 7. Register
