@@ -562,6 +562,7 @@ Materialize a source into a list of ImageRefs.
 
 Score one image against one metric. Returns the bare value.
 
+A derived metric (such as `face_quality`) has the metrics it reads scored first.
 Caches into the manifest so repeated calls are free.
 
 * **Return type:**

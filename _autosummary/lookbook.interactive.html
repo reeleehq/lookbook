@@ -142,7 +142,8 @@ blurry” ones.</p>
 <p><a class="reference internal" href="#lookbook.interactive.curate_interactive" title="lookbook.interactive.curate_interactive"><code class="xref py py-func docutils literal notranslate"><span class="pre">curate_interactive()</span></code></a> invites the caller into the loop. Each
 round:</p>
 <ol class="arabic">
-<li><p>The pipeline picks the top <code class="docutils literal notranslate"><span class="pre">present</span></code> unseen candidates.</p></li>
+<li><p>The pipeline picks the top <code class="docutils literal notranslate"><span class="pre">present</span></code> undecided candidates. The duplicate
+filters also compare them with the images decided on in earlier rounds.</p></li>
 <li><p>The caller’s <code class="docutils literal notranslate"><span class="pre">on_decision(refs,</span> <span class="pre">info)</span></code> returns an
 <a class="reference internal" href="#lookbook.interactive.InteractiveDecision" title="lookbook.interactive.InteractiveDecision"><code class="xref py py-class docutils literal notranslate"><span class="pre">InteractiveDecision</span></code></a> saying which to keep, which to</p>
 <blockquote>
@@ -155,7 +156,8 @@ eligible to come back next round (handy when the caller wants to
 defer a decision).</p></li>
 <li><p>The loop terminates when the caller says <code class="docutils literal notranslate"><span class="pre">stop</span></code>, when the
 confirmed-kept set reaches <code class="docutils literal notranslate"><span class="pre">k</span></code>, when the candidate pool is
-exhausted, or when <code class="docutils literal notranslate"><span class="pre">max_rounds</span></code> is reached.</p></li>
+exhausted (or the filters let none of it through), or when
+<code class="docutils literal notranslate"><span class="pre">max_rounds</span></code> is reached.</p></li>
 </ol>
 <p>Two <code class="docutils literal notranslate"><span class="pre">on_decision</span></code> shapes are supported:</p>
 <ul class="simple">
@@ -273,7 +275,7 @@ same as the final round’s pre-selection candidate pool.</p>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=f0357c94"></script>
+<script src="../_static/documentation_options.js?v=c7cdf6fe"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-24 06:53 UTC** from commit 3895cfc on branch main, for **lookbook 0.0.15** (from pyproject.toml).
+This documentation was built on **2026-12-24 08:17 UTC** from commit b1dc229 on branch main, for **lookbook 0.0.16** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.15) is behind the latest release on PyPI (0.0.16): `pip install lookbook` gives newer code than these docs describe.
+- The documented version (0.0.16) is behind the latest release on PyPI (0.0.17): `pip install lookbook` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 3895cfc5ff56bc0b3a5b8b257489ad7dbf6bfd40 |
+| Commit              | b1dc2290b2b9c8c8d4fd33bb8a55c3102262d5ce |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/lookbook                                                             |
-| Run          | 51530410403                                                                   |
+| Run          | 51543661202                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 3895cfc5ff56bc0b3a5b8b257489ad7dbf6bfd40 (in the history of the built commit) |
+| Event commit | b1dc2290b2b9c8c8d4fd33bb8a55c3102262d5ce (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.16, newer than the documented version (0.0.15).
+Latest release: 0.0.17, newer than the documented version (0.0.16).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/lookbook && cd lookbook
-git checkout 3895cfc5ff56bc0b3a5b8b257489ad7dbf6bfd40
+git checkout b1dc2290b2b9c8c8d4fd33bb8a55c3102262d5ce
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

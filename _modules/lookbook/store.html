@@ -198,178 +198,195 @@
 </span><span id="line-17"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">asdict</span>
 </span><span id="line-18"><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
 </span><span id="line-19"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span>
-</span><span id="line-20">
-</span><span id="line-21"><span class="kn">from</span><span class="w"> </span><span class="nn">dol</span><span class="w"> </span><span class="kn">import</span> <span class="n">Files</span><span class="p">,</span> <span class="n">JsonFiles</span><span class="p">,</span> <span class="n">wrap_kvs</span>
-</span><span id="line-22">
-</span><span id="line-23"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotation</span><span class="p">,</span> <span class="n">ManifestKey</span>
-</span><span id="line-24"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook._paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_data_root</span><span class="p">,</span> <span class="n">subdir</span>
-</span><span id="line-25">
-</span><span id="line-26"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-27"><span class="c1"># Codecs and key transforms</span>
-</span><span id="line-28"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-29">
-</span><span id="line-30"><span class="c1"># Separator must be filesystem-safe on every OS we care about. Windows</span>
-</span><span id="line-31"><span class="c1"># disallows `: \ / * ? " &lt; &gt; |` in filenames, so we can't use `::`.</span>
-</span><span id="line-32"><span class="c1"># `--` is safe on every OS, never appears in our image_ids (hex sha1</span>
-</span><span id="line-33"><span class="c1"># prefixes) or metric_ids (snake_case), and reads as "joined".</span>
-</span><span id="line-34"><span class="n">_KEY_SEP</span> <span class="o">=</span> <span class="s2">"--"</span>
-</span><span id="line-35">
+</span><span id="line-20"><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote</span><span class="p">,</span> <span class="n">unquote</span>
+</span><span id="line-21">
+</span><span id="line-22"><span class="kn">from</span><span class="w"> </span><span class="nn">dol</span><span class="w"> </span><span class="kn">import</span> <span class="n">Files</span><span class="p">,</span> <span class="n">JsonFiles</span><span class="p">,</span> <span class="n">wrap_kvs</span>
+</span><span id="line-23">
+</span><span id="line-24"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotation</span><span class="p">,</span> <span class="n">ManifestKey</span>
+</span><span id="line-25"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook._paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_data_root</span><span class="p">,</span> <span class="n">subdir</span>
+</span><span id="line-26">
+</span><span id="line-27"><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="line-28"><span class="c1"># Codecs and key transforms</span>
+</span><span id="line-29"><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="line-30">
+</span><span id="line-31"><span class="c1"># Separator must be filesystem-safe on every OS we care about. Windows</span>
+</span><span id="line-32"><span class="c1"># disallows `: \ / * ? " &lt; &gt; |` in filenames, so we can't use `::`.</span>
+</span><span id="line-33"><span class="c1"># `--` is safe on every OS, never appears in our image_ids (hex sha1</span>
+</span><span id="line-34"><span class="c1"># prefixes) or metric_ids (snake_case), and reads as "joined".</span>
+</span><span id="line-35"><span class="n">_KEY_SEP</span> <span class="o">=</span> <span class="s2">"--"</span>
 </span><span id="line-36">
-</span><span id="line-37"><span class="k">def</span><span class="w"> </span><span class="nf">_key_to_str</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">ManifestKey</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-38">    <span class="n">image_id</span><span class="p">,</span> <span class="n">metric_id</span> <span class="o">=</span> <span class="n">key</span>
-</span><span id="line-39">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">image_id</span><span class="si">}{</span><span class="n">_KEY_SEP</span><span class="si">}{</span><span class="n">metric_id</span><span class="si">}</span><span class="s2">.json"</span>
-</span><span id="line-40">
+</span><span id="line-37">
+</span><span id="line-38"><span class="k">def</span><span class="w"> </span><span class="nf">_key_to_str</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">ManifestKey</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-39">    <span class="n">image_id</span><span class="p">,</span> <span class="n">metric_id</span> <span class="o">=</span> <span class="n">key</span>
+</span><span id="line-40">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">image_id</span><span class="si">}{</span><span class="n">_KEY_SEP</span><span class="si">}{</span><span class="n">metric_id</span><span class="si">}</span><span class="s2">.json"</span>
 </span><span id="line-41">
-</span><span id="line-42"><span class="k">def</span><span class="w"> </span><span class="nf">_str_to_key</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ManifestKey</span><span class="p">:</span>
-</span><span id="line-43">    <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".json"</span><span class="p">):</span>
-</span><span id="line-44">        <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="p">[:</span> <span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="s2">".json"</span><span class="p">)]</span>
-</span><span id="line-45">    <span class="n">image_id</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">metric_id</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="n">_KEY_SEP</span><span class="p">)</span>
-</span><span id="line-46">    <span class="k">return</span> <span class="p">(</span><span class="n">image_id</span><span class="p">,</span> <span class="n">metric_id</span><span class="p">)</span>
-</span><span id="line-47">
+</span><span id="line-42">
+</span><span id="line-43"><span class="k">def</span><span class="w"> </span><span class="nf">_str_to_key</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ManifestKey</span><span class="p">:</span>
+</span><span id="line-44">    <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".json"</span><span class="p">):</span>
+</span><span id="line-45">        <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="p">[:</span> <span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="s2">".json"</span><span class="p">)]</span>
+</span><span id="line-46">    <span class="n">image_id</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">metric_id</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="n">_KEY_SEP</span><span class="p">)</span>
+</span><span id="line-47">    <span class="k">return</span> <span class="p">(</span><span class="n">image_id</span><span class="p">,</span> <span class="n">metric_id</span><span class="p">)</span>
 </span><span id="line-48">
-</span><span id="line-49"><span class="k">def</span><span class="w"> </span><span class="nf">_annotation_to_dict</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Annotation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-50">    <span class="n">d</span> <span class="o">=</span> <span class="n">asdict</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
-</span><span id="line-51">    <span class="n">d</span><span class="p">[</span><span class="s2">"timestamp"</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
-</span><span id="line-52">    <span class="k">return</span> <span class="n">d</span>
-</span><span id="line-53">
+</span><span id="line-49">
+</span><span id="line-50"><span class="k">def</span><span class="w"> </span><span class="nf">_annotation_to_dict</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Annotation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-51">    <span class="n">d</span> <span class="o">=</span> <span class="n">asdict</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+</span><span id="line-52">    <span class="n">d</span><span class="p">[</span><span class="s2">"timestamp"</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+</span><span id="line-53">    <span class="k">return</span> <span class="n">d</span>
 </span><span id="line-54">
-</span><span id="line-55"><span class="k">def</span><span class="w"> </span><span class="nf">_dict_to_annotation</span><span class="p">(</span><span class="n">d</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Annotation</span><span class="p">:</span>
-</span><span id="line-56">    <span class="n">ts</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">)</span>
-</span><span id="line-57">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ts</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-58">        <span class="n">ts</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span>
-</span><span id="line-59">    <span class="k">return</span> <span class="n">Annotation</span><span class="p">(</span>
-</span><span id="line-60">        <span class="n">image_id</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="s2">"image_id"</span><span class="p">],</span>
-</span><span id="line-61">        <span class="n">metric_id</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="s2">"metric_id"</span><span class="p">],</span>
-</span><span id="line-62">        <span class="n">value</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="s2">"value"</span><span class="p">],</span>
-</span><span id="line-63">        <span class="n">config_hash</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"config_hash"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-</span><span id="line-64">        <span class="n">cost_tier</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cost_tier"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-</span><span id="line-65">        <span class="n">timestamp</span><span class="o">=</span><span class="n">ts</span> <span class="ow">or</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">),</span>
-</span><span id="line-66">        <span class="n">backend</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"backend"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-</span><span id="line-67">    <span class="p">)</span>
-</span><span id="line-68">
+</span><span id="line-55">
+</span><span id="line-56"><span class="k">def</span><span class="w"> </span><span class="nf">_dict_to_annotation</span><span class="p">(</span><span class="n">d</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Annotation</span><span class="p">:</span>
+</span><span id="line-57">    <span class="n">ts</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">)</span>
+</span><span id="line-58">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ts</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-59">        <span class="n">ts</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span>
+</span><span id="line-60">    <span class="k">return</span> <span class="n">Annotation</span><span class="p">(</span>
+</span><span id="line-61">        <span class="n">image_id</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="s2">"image_id"</span><span class="p">],</span>
+</span><span id="line-62">        <span class="n">metric_id</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="s2">"metric_id"</span><span class="p">],</span>
+</span><span id="line-63">        <span class="n">value</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="s2">"value"</span><span class="p">],</span>
+</span><span id="line-64">        <span class="n">config_hash</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"config_hash"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+</span><span id="line-65">        <span class="n">cost_tier</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cost_tier"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+</span><span id="line-66">        <span class="n">timestamp</span><span class="o">=</span><span class="n">ts</span> <span class="ow">or</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">),</span>
+</span><span id="line-67">        <span class="n">backend</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"backend"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+</span><span id="line-68">    <span class="p">)</span>
 </span><span id="line-69">
+</span><span id="line-70">
 <div class="viewcode-block" id="manifest_codec">
 <a class="viewcode-back" href="../../_autosummary/lookbook.store.html#lookbook.manifest_codec">[docs]</a>
-</span><span id="line-70"><span class="k">def</span><span class="w"> </span><span class="nf">manifest_codec</span><span class="p">(</span><span class="n">store</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MutableMapping</span><span class="p">:</span>
-</span><span id="line-71"><span class="w">    </span><span class="sd">"""Wrap a string-keyed JSON-dict store so it speaks Annotations.</span>
-</span><span id="line-72">
-</span><span id="line-73"><span class="sd">    Keys flow as `(image_id, metric_id) &lt;-&gt; "image_id--metric_id.json"`.</span>
-</span><span id="line-74"><span class="sd">    Values flow as `Annotation &lt;-&gt; dict`.</span>
-</span><span id="line-75"><span class="sd">    """</span>
-</span><span id="line-76">    <span class="k">return</span> <span class="n">wrap_kvs</span><span class="p">(</span>
-</span><span id="line-77">        <span class="n">store</span><span class="p">,</span>
-</span><span id="line-78">        <span class="n">key_decoder</span><span class="o">=</span><span class="n">_str_to_key</span><span class="p">,</span>
-</span><span id="line-79">        <span class="n">key_encoder</span><span class="o">=</span><span class="n">_key_to_str</span><span class="p">,</span>
-</span><span id="line-80">        <span class="n">value_decoder</span><span class="o">=</span><span class="n">_dict_to_annotation</span><span class="p">,</span>
-</span><span id="line-81">        <span class="n">value_encoder</span><span class="o">=</span><span class="n">_annotation_to_dict</span><span class="p">,</span>
-</span><span id="line-82">    <span class="p">)</span></div>
+</span><span id="line-71"><span class="k">def</span><span class="w"> </span><span class="nf">manifest_codec</span><span class="p">(</span><span class="n">store</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MutableMapping</span><span class="p">:</span>
+</span><span id="line-72"><span class="w">    </span><span class="sd">"""Wrap a string-keyed JSON-dict store so it speaks Annotations.</span>
+</span><span id="line-73">
+</span><span id="line-74"><span class="sd">    Keys flow as `(image_id, metric_id) &lt;-&gt; "image_id--metric_id.json"`.</span>
+</span><span id="line-75"><span class="sd">    Values flow as `Annotation &lt;-&gt; dict`.</span>
+</span><span id="line-76"><span class="sd">    """</span>
+</span><span id="line-77">    <span class="k">return</span> <span class="n">wrap_kvs</span><span class="p">(</span>
+</span><span id="line-78">        <span class="n">store</span><span class="p">,</span>
+</span><span id="line-79">        <span class="n">key_decoder</span><span class="o">=</span><span class="n">_str_to_key</span><span class="p">,</span>
+</span><span id="line-80">        <span class="n">key_encoder</span><span class="o">=</span><span class="n">_key_to_str</span><span class="p">,</span>
+</span><span id="line-81">        <span class="n">value_decoder</span><span class="o">=</span><span class="n">_dict_to_annotation</span><span class="p">,</span>
+</span><span id="line-82">        <span class="n">value_encoder</span><span class="o">=</span><span class="n">_annotation_to_dict</span><span class="p">,</span>
+</span><span id="line-83">    <span class="p">)</span></div>
 
-</span><span id="line-83">
 </span><span id="line-84">
-</span><span id="line-85"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-86"><span class="c1"># Stores bundle and factory</span>
-</span><span id="line-87"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-88">
+</span><span id="line-85">
+</span><span id="line-86"><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="line-87"><span class="c1"># Stores bundle and factory</span>
+</span><span id="line-88"><span class="c1"># ---------------------------------------------------------------------------</span>
 </span><span id="line-89">
+</span><span id="line-90">
 <div class="viewcode-block" id="Stores">
 <a class="viewcode-back" href="../../_autosummary/lookbook.store.html#lookbook.Stores">[docs]</a>
-</span><span id="line-90"><span class="nd">@dataclass</span>
-</span><span id="line-91"><span class="k">class</span><span class="w"> </span><span class="nc">Stores</span><span class="p">:</span>
-</span><span id="line-92"><span class="w">    </span><span class="sd">"""Bundle of all stores lookbook uses for persistence."""</span>
-</span><span id="line-93">
-</span><span id="line-94">    <span class="n">images</span><span class="p">:</span> <span class="n">MutableMapping</span>
-</span><span id="line-95">    <span class="n">manifest</span><span class="p">:</span> <span class="n">MutableMapping</span>
-</span><span id="line-96">    <span class="n">runs</span><span class="p">:</span> <span class="n">MutableMapping</span>
-</span><span id="line-97">    <span class="n">embeddings</span><span class="p">:</span> <span class="n">MutableMapping</span>  <span class="c1"># space_id -&gt; MutableMapping[image_id, vector]</span>
-</span><span id="line-98">    <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># filesystem root, when applicable</span></div>
+</span><span id="line-91"><span class="nd">@dataclass</span>
+</span><span id="line-92"><span class="k">class</span><span class="w"> </span><span class="nc">Stores</span><span class="p">:</span>
+</span><span id="line-93"><span class="w">    </span><span class="sd">"""Bundle of all stores lookbook uses for persistence."""</span>
+</span><span id="line-94">
+</span><span id="line-95">    <span class="n">images</span><span class="p">:</span> <span class="n">MutableMapping</span>
+</span><span id="line-96">    <span class="n">manifest</span><span class="p">:</span> <span class="n">MutableMapping</span>
+</span><span id="line-97">    <span class="n">runs</span><span class="p">:</span> <span class="n">MutableMapping</span>
+</span><span id="line-98">    <span class="n">embeddings</span><span class="p">:</span> <span class="n">MutableMapping</span>  <span class="c1"># space_id -&gt; MutableMapping[image_id, vector]</span>
+</span><span id="line-99">    <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># filesystem root, when applicable</span></div>
 
-</span><span id="line-99">
 </span><span id="line-100">
-</span><span id="line-101"><span class="k">def</span><span class="w"> </span><span class="nf">_make_embeddings_dict</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">MutableMapping</span><span class="p">:</span>
-</span><span id="line-102"><span class="w">    </span><span class="sd">"""Top-level mapping of space_id -&gt; per-space embedding store.</span>
-</span><span id="line-103">
-</span><span id="line-104"><span class="sd">    The default is in-memory; persistent vector indexes are deferred to a</span>
-</span><span id="line-105"><span class="sd">    later phase (Phase 2). When `root` is given we still keep the top-level</span>
-</span><span id="line-106"><span class="sd">    in memory but each space-store gets its own subdirectory of JSON files</span>
-</span><span id="line-107"><span class="sd">    holding the raw lists.</span>
-</span><span id="line-108"><span class="sd">    """</span>
-</span><span id="line-109">    <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-110">        <span class="k">return</span> <span class="p">{}</span>
-</span><span id="line-111">
-</span><span id="line-112">    <span class="k">class</span><span class="w"> </span><span class="nc">_LazyEmbeddingSpaces</span><span class="p">(</span><span class="nb">dict</span><span class="p">):</span>
-</span><span id="line-113">        <span class="k">def</span><span class="w"> </span><span class="fm">__missing__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">space_id</span><span class="p">):</span>
-</span><span id="line-114">            <span class="n">store</span> <span class="o">=</span> <span class="n">JsonFiles</span><span class="p">(</span><span class="n">subdir</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">space_id</span><span class="p">))</span>
-</span><span id="line-115">            <span class="bp">self</span><span class="p">[</span><span class="n">space_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">store</span>
-</span><span id="line-116">            <span class="k">return</span> <span class="n">store</span>
-</span><span id="line-117">
-</span><span id="line-118">    <span class="k">return</span> <span class="n">_LazyEmbeddingSpaces</span><span class="p">()</span>
-</span><span id="line-119">
-</span><span id="line-120">
+</span><span id="line-101">
+</span><span id="line-102"><span class="k">def</span><span class="w"> </span><span class="nf">_file_name</span><span class="p">(</span><span class="n">image_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-103"><span class="w">    </span><span class="sd">"""``image_id`` with what a file name may not have percent-encoded.</span>
+</span><span id="line-104">
+</span><span id="line-105"><span class="sd">    &gt;&gt;&gt; _file_name("été/n° 1.a"), _file_name("..")</span>
+</span><span id="line-106"><span class="sd">    ('été%2Fn%C2%B0 1.a', '%2E%2E')</span>
+</span><span id="line-107"><span class="sd">    """</span>
+</span><span id="line-108">    <span class="n">rest</span> <span class="o">=</span> <span class="n">image_id</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>  <span class="c1"># (a file whose name starts with a dot is hidden)</span>
+</span><span id="line-109">    <span class="k">return</span> <span class="s2">"</span><span class="si">%2E</span><span class="s2">"</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">image_id</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">rest</span><span class="p">))</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+</span><span id="line-110">        <span class="n">c</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">isalnum</span><span class="p">()</span> <span class="ow">or</span> <span class="n">c</span> <span class="ow">in</span> <span class="s2">"-_. "</span> <span class="k">else</span> <span class="n">quote</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">safe</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">rest</span>
+</span><span id="line-111">    <span class="p">)</span>
+</span><span id="line-112">
+</span><span id="line-113">
+</span><span id="line-114"><span class="k">def</span><span class="w"> </span><span class="nf">_make_embeddings_dict</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">MutableMapping</span><span class="p">:</span>
+</span><span id="line-115"><span class="w">    </span><span class="sd">"""Top-level mapping of space_id -&gt; per-space embedding store.</span>
+</span><span id="line-116">
+</span><span id="line-117"><span class="sd">    In memory without a `root`. With one, each space has its own folder of JSON</span>
+</span><span id="line-118"><span class="sd">    files that hold the raw lists, `&lt;root&gt;/embeddings/&lt;space_id&gt;/`, opened when the</span>
+</span><span id="line-119"><span class="sd">    space is first asked for. An image id may hold any character: those that a file</span>
+</span><span id="line-120"><span class="sd">    name may not have are percent-encoded.</span>
+</span><span id="line-121"><span class="sd">    """</span>
+</span><span id="line-122">    <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-123">        <span class="k">return</span> <span class="p">{}</span>
+</span><span id="line-124">
+</span><span id="line-125">    <span class="k">class</span><span class="w"> </span><span class="nc">_LazyEmbeddingSpaces</span><span class="p">(</span><span class="nb">dict</span><span class="p">):</span>
+</span><span id="line-126">        <span class="k">def</span><span class="w"> </span><span class="fm">__missing__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">space_id</span><span class="p">):</span>
+</span><span id="line-127">            <span class="n">store</span> <span class="o">=</span> <span class="n">wrap_kvs</span><span class="p">(</span>
+</span><span id="line-128">                <span class="n">JsonFiles</span><span class="p">(</span><span class="n">subdir</span><span class="p">(</span><span class="n">subdir</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"embeddings"</span><span class="p">),</span> <span class="n">space_id</span><span class="p">)),</span>
+</span><span id="line-129">                <span class="n">key_encoder</span><span class="o">=</span><span class="n">_file_name</span><span class="p">,</span>
+</span><span id="line-130">                <span class="n">key_decoder</span><span class="o">=</span><span class="n">unquote</span><span class="p">,</span>
+</span><span id="line-131">            <span class="p">)</span>
+</span><span id="line-132">            <span class="bp">self</span><span class="p">[</span><span class="n">space_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">store</span>
+</span><span id="line-133">            <span class="k">return</span> <span class="n">store</span>
+</span><span id="line-134">
+</span><span id="line-135">    <span class="k">return</span> <span class="n">_LazyEmbeddingSpaces</span><span class="p">()</span>
+</span><span id="line-136">
+</span><span id="line-137">
 <div class="viewcode-block" id="get_stores">
 <a class="viewcode-back" href="../../_autosummary/lookbook.store.html#lookbook.get_stores">[docs]</a>
-</span><span id="line-121"><span class="k">def</span><span class="w"> </span><span class="nf">get_stores</span><span class="p">(</span>
-</span><span id="line-122">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-123">    <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-124">    <span class="n">images_store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-125">    <span class="n">manifest_store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-126">    <span class="n">runs_store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-127">    <span class="n">embeddings</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-128"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stores</span><span class="p">:</span>
-</span><span id="line-129"><span class="w">    </span><span class="sd">"""Build the lookbook Stores bundle.</span>
-</span><span id="line-130">
-</span><span id="line-131"><span class="sd">    All arguments are optional. When `root` is None and no stores are</span>
-</span><span id="line-132"><span class="sd">    supplied, the user's app data folder is used. Pass `dict()` for any</span>
-</span><span id="line-133"><span class="sd">    slot to keep that store in memory (useful for tests).</span>
-</span><span id="line-134">
-</span><span id="line-135"><span class="sd">    &gt;&gt;&gt; stores = get_stores(</span>
-</span><span id="line-136"><span class="sd">    ...     images_store={}, manifest_store={}, runs_store={}, embeddings={}</span>
-</span><span id="line-137"><span class="sd">    ... )</span>
-</span><span id="line-138"><span class="sd">    &gt;&gt;&gt; stores.manifest is not None</span>
-</span><span id="line-139"><span class="sd">    True</span>
-</span><span id="line-140"><span class="sd">    """</span>
-</span><span id="line-141">    <span class="k">if</span> <span class="p">(</span>
-</span><span id="line-142">        <span class="n">images_store</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span id="line-143">        <span class="ow">and</span> <span class="n">manifest_store</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span id="line-144">        <span class="ow">and</span> <span class="n">runs_store</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span id="line-145">        <span class="ow">and</span> <span class="n">embeddings</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span id="line-146">        <span class="ow">and</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span id="line-147">    <span class="p">):</span>
-</span><span id="line-148">        <span class="n">root</span> <span class="o">=</span> <span class="n">default_data_root</span><span class="p">()</span>
-</span><span id="line-149">
-</span><span id="line-150">    <span class="c1"># `images` holds image-id -&gt; metadata records (e.g. {"path": ...}).</span>
-</span><span id="line-151">    <span class="c1"># The HTTP layer uses this to serve bytes by id. Users who want to</span>
-</span><span id="line-152">    <span class="c1"># persist actual image bytes can pass a `Files`-backed store.</span>
-</span><span id="line-153">    <span class="n">images</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-154">        <span class="n">images_store</span>
-</span><span id="line-155">        <span class="k">if</span> <span class="n">images_store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span id="line-156">        <span class="k">else</span> <span class="p">(</span><span class="n">JsonFiles</span><span class="p">(</span><span class="n">subdir</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"images"</span><span class="p">))</span> <span class="k">if</span> <span class="n">root</span> <span class="k">else</span> <span class="p">{})</span>
-</span><span id="line-157">    <span class="p">)</span>
-</span><span id="line-158">
-</span><span id="line-159">    <span class="k">if</span> <span class="n">manifest_store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-160">        <span class="n">manifest</span> <span class="o">=</span> <span class="n">manifest_store</span>
-</span><span id="line-161">    <span class="k">elif</span> <span class="n">root</span><span class="p">:</span>
-</span><span id="line-162">        <span class="n">manifest</span> <span class="o">=</span> <span class="n">manifest_codec</span><span class="p">(</span><span class="n">JsonFiles</span><span class="p">(</span><span class="n">subdir</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"manifest"</span><span class="p">)))</span>
-</span><span id="line-163">    <span class="k">else</span><span class="p">:</span>
-</span><span id="line-164">        <span class="n">manifest</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span id="line-165">
-</span><span id="line-166">    <span class="n">runs</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-167">        <span class="n">runs_store</span>
-</span><span id="line-168">        <span class="k">if</span> <span class="n">runs_store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span id="line-169">        <span class="k">else</span> <span class="p">(</span><span class="n">JsonFiles</span><span class="p">(</span><span class="n">subdir</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"runs"</span><span class="p">))</span> <span class="k">if</span> <span class="n">root</span> <span class="k">else</span> <span class="p">{})</span>
-</span><span id="line-170">    <span class="p">)</span>
-</span><span id="line-171">
-</span><span id="line-172">    <span class="k">if</span> <span class="n">embeddings</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-173">        <span class="n">emb</span> <span class="o">=</span> <span class="n">embeddings</span>
-</span><span id="line-174">    <span class="k">else</span><span class="p">:</span>
-</span><span id="line-175">        <span class="n">emb</span> <span class="o">=</span> <span class="n">_make_embeddings_dict</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
-</span><span id="line-176">
-</span><span id="line-177">    <span class="k">return</span> <span class="n">Stores</span><span class="p">(</span>
-</span><span id="line-178">        <span class="n">images</span><span class="o">=</span><span class="n">images</span><span class="p">,</span>
-</span><span id="line-179">        <span class="n">manifest</span><span class="o">=</span><span class="n">manifest</span><span class="p">,</span>
-</span><span id="line-180">        <span class="n">runs</span><span class="o">=</span><span class="n">runs</span><span class="p">,</span>
-</span><span id="line-181">        <span class="n">embeddings</span><span class="o">=</span><span class="n">emb</span><span class="p">,</span>
-</span><span id="line-182">        <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span>
-</span><span id="line-183">    <span class="p">)</span></div>
+</span><span id="line-138"><span class="k">def</span><span class="w"> </span><span class="nf">get_stores</span><span class="p">(</span>
+</span><span id="line-139">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-140">    <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-141">    <span class="n">images_store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-142">    <span class="n">manifest_store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-143">    <span class="n">runs_store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-144">    <span class="n">embeddings</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-145"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stores</span><span class="p">:</span>
+</span><span id="line-146"><span class="w">    </span><span class="sd">"""Build the lookbook Stores bundle.</span>
+</span><span id="line-147">
+</span><span id="line-148"><span class="sd">    All arguments are optional. When `root` is None and no stores are</span>
+</span><span id="line-149"><span class="sd">    supplied, the user's app data folder is used. Pass `dict()` for any</span>
+</span><span id="line-150"><span class="sd">    slot to keep that store in memory (useful for tests).</span>
+</span><span id="line-151">
+</span><span id="line-152"><span class="sd">    &gt;&gt;&gt; stores = get_stores(</span>
+</span><span id="line-153"><span class="sd">    ...     images_store={}, manifest_store={}, runs_store={}, embeddings={}</span>
+</span><span id="line-154"><span class="sd">    ... )</span>
+</span><span id="line-155"><span class="sd">    &gt;&gt;&gt; stores.manifest is not None</span>
+</span><span id="line-156"><span class="sd">    True</span>
+</span><span id="line-157"><span class="sd">    """</span>
+</span><span id="line-158">    <span class="k">if</span> <span class="p">(</span>
+</span><span id="line-159">        <span class="n">images_store</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="line-160">        <span class="ow">and</span> <span class="n">manifest_store</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="line-161">        <span class="ow">and</span> <span class="n">runs_store</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="line-162">        <span class="ow">and</span> <span class="n">embeddings</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="line-163">        <span class="ow">and</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="line-164">    <span class="p">):</span>
+</span><span id="line-165">        <span class="n">root</span> <span class="o">=</span> <span class="n">default_data_root</span><span class="p">()</span>
+</span><span id="line-166">
+</span><span id="line-167">    <span class="c1"># `images` holds image-id -&gt; metadata records (e.g. {"path": ...}).</span>
+</span><span id="line-168">    <span class="c1"># The HTTP layer uses this to serve bytes by id. Users who want to</span>
+</span><span id="line-169">    <span class="c1"># persist actual image bytes can pass a `Files`-backed store.</span>
+</span><span id="line-170">    <span class="n">images</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-171">        <span class="n">images_store</span>
+</span><span id="line-172">        <span class="k">if</span> <span class="n">images_store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span id="line-173">        <span class="k">else</span> <span class="p">(</span><span class="n">JsonFiles</span><span class="p">(</span><span class="n">subdir</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"images"</span><span class="p">))</span> <span class="k">if</span> <span class="n">root</span> <span class="k">else</span> <span class="p">{})</span>
+</span><span id="line-174">    <span class="p">)</span>
+</span><span id="line-175">
+</span><span id="line-176">    <span class="k">if</span> <span class="n">manifest_store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-177">        <span class="n">manifest</span> <span class="o">=</span> <span class="n">manifest_store</span>
+</span><span id="line-178">    <span class="k">elif</span> <span class="n">root</span><span class="p">:</span>
+</span><span id="line-179">        <span class="n">manifest</span> <span class="o">=</span> <span class="n">manifest_codec</span><span class="p">(</span><span class="n">JsonFiles</span><span class="p">(</span><span class="n">subdir</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"manifest"</span><span class="p">)))</span>
+</span><span id="line-180">    <span class="k">else</span><span class="p">:</span>
+</span><span id="line-181">        <span class="n">manifest</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="line-182">
+</span><span id="line-183">    <span class="n">runs</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-184">        <span class="n">runs_store</span>
+</span><span id="line-185">        <span class="k">if</span> <span class="n">runs_store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span id="line-186">        <span class="k">else</span> <span class="p">(</span><span class="n">JsonFiles</span><span class="p">(</span><span class="n">subdir</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"runs"</span><span class="p">))</span> <span class="k">if</span> <span class="n">root</span> <span class="k">else</span> <span class="p">{})</span>
+</span><span id="line-187">    <span class="p">)</span>
+</span><span id="line-188">
+</span><span id="line-189">    <span class="k">if</span> <span class="n">embeddings</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-190">        <span class="n">emb</span> <span class="o">=</span> <span class="n">embeddings</span>
+</span><span id="line-191">    <span class="k">else</span><span class="p">:</span>
+</span><span id="line-192">        <span class="n">emb</span> <span class="o">=</span> <span class="n">_make_embeddings_dict</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</span><span id="line-193">
+</span><span id="line-194">    <span class="k">return</span> <span class="n">Stores</span><span class="p">(</span>
+</span><span id="line-195">        <span class="n">images</span><span class="o">=</span><span class="n">images</span><span class="p">,</span>
+</span><span id="line-196">        <span class="n">manifest</span><span class="o">=</span><span class="n">manifest</span><span class="p">,</span>
+</span><span id="line-197">        <span class="n">runs</span><span class="o">=</span><span class="n">runs</span><span class="p">,</span>
+</span><span id="line-198">        <span class="n">embeddings</span><span class="o">=</span><span class="n">emb</span><span class="p">,</span>
+</span><span id="line-199">        <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span>
+</span><span id="line-200">    <span class="p">)</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -384,7 +401,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=f0357c94"></script>
+    <script src="../../_static/documentation_options.js?v=c7cdf6fe"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

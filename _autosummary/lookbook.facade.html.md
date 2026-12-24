@@ -92,6 +92,7 @@ new instance even when no overrides are given.
 
 Score one image against one metric. Returns the bare value.
 
+A derived metric (such as `face_quality`) has the metrics it reads scored first.
 Caches into the manifest so repeated calls are free.
 
 * **Return type:**

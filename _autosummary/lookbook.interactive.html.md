@@ -11,7 +11,8 @@ blurry” ones.
 [`curate_interactive()`](#lookbook.interactive.curate_interactive) invites the caller into the loop. Each
 round:
 
-1. The pipeline picks the top `present` unseen candidates.
+1. The pipeline picks the top `present` undecided candidates. The duplicate
+   filters also compare them with the images decided on in earlier rounds.
 2. The caller’s `on_decision(refs, info)` returns an
    [`InteractiveDecision`](#lookbook.interactive.InteractiveDecision) saying which to keep, which to
    > reject, and whether to stop.
@@ -21,7 +22,8 @@ round:
    defer a decision).
 4. The loop terminates when the caller says `stop`, when the
    confirmed-kept set reaches `k`, when the candidate pool is
-   exhausted, or when `max_rounds` is reached.
+   exhausted (or the filters let none of it through), or when
+   `max_rounds` is reached.
 
 Two `on_decision` shapes are supported:
 

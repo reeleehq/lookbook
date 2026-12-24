@@ -125,10 +125,10 @@
 <p>Distill raw image pools into optimized, high-diversity reference sets for training personalized models (character LoRAs, product LoRAs, style LoRAs).</p>
 <section id="install">
 <h2>Install<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#install" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#install'">¶</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="w">                  </span><span class="c1"># core: Pillow, numpy, dol, meshed, config2py</span>
-</span><span id="line-2">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="o">[</span>funnel<span class="o">]</span><span class="w">          </span><span class="c1"># + cv2 / imagededup for the cheap funnel</span>
-</span><span id="line-3">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="o">[</span>embed<span class="o">]</span><span class="w">           </span><span class="c1"># + torch, CLIP, DINOv2, pyiqa, apricot</span>
-</span><span id="line-4">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="o">[</span>person<span class="o">]</span><span class="w">          </span><span class="c1"># + InsightFace, head pose, mediapipe</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="w">                  </span><span class="c1"># core: Pillow, numpy, dol, config2py</span>
+</span><span id="line-2">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="o">[</span>funnel<span class="o">]</span><span class="w">          </span><span class="c1"># + cv2 / ImageHash for the cheap funnel</span>
+</span><span id="line-3">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="o">[</span>embed<span class="o">]</span><span class="w">           </span><span class="c1"># + torch, CLIP, DINOv2 (and ImageHash)</span>
+</span><span id="line-4">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="o">[</span>person<span class="o">]</span><span class="w">          </span><span class="c1"># + InsightFace, head pose (and ImageHash)</span>
 </span><span id="line-5">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="o">[</span>http<span class="o">]</span><span class="w">            </span><span class="c1"># + FastAPI / qh server</span>
 </span><span id="line-6">pip<span class="w"> </span>install<span class="w"> </span>lookbook<span class="o">[</span>mcp<span class="o">]</span><span class="w">             </span><span class="c1"># + fastmcp (Anthropic MCP server)</span>
 </span></code></pre></div>
@@ -330,7 +330,7 @@
 
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 06:53 UTC from <a href="https://github.com/reeleehq/lookbook/commit/3895cfc5ff56bc0b3a5b8b257489ad7dbf6bfd40">3895cfc</a> (main) · lookbook 0.0.15 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 08:17 UTC from <a href="https://github.com/reeleehq/lookbook/commit/b1dc2290b2b9c8c8d4fd33bb8a55c3102262d5ce">b1dc229</a> (main) · lookbook 0.0.16 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -360,7 +360,7 @@
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=f0357c94"></script>
+<script src="_static/documentation_options.js?v=c7cdf6fe"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>

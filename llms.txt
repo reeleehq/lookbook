@@ -39,7 +39,7 @@
 - [lookbook.selectors.topk](_autosummary/lookbook.selectors.topk.html.md): Top-K selector: pick the K highest-scoring images by a single metric.
 - [lookbook.store](_autosummary/lookbook.store.html.md): Repository pattern for lookbook persistence.
 - [For AI agents](ai-agents.html.md): lookbook ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 06:53 UTC from commit 3895cfc on branch main, for lookboo...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 08:17 UTC from commit b1dc229 on branch main, for lookboo...
 
 ## Optional
 

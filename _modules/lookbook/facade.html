@@ -196,9 +196,9 @@
 </span><span id="line-15"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
 </span><span id="line-16"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
 </span><span id="line-17">
-</span><span id="line-18"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImageRef</span>
+</span><span id="line-18"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImageRef</span><span class="p">,</span> <span class="n">Manifest</span>
 </span><span id="line-19"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">ingest</span>
-</span><span id="line-20"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.manifest</span><span class="w"> </span><span class="kn">import</span> <span class="n">value_of</span>
+</span><span id="line-20"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.manifest</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_annotation</span><span class="p">,</span> <span class="n">value_of</span>
 </span><span id="line-21"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">RunResult</span>
 </span><span id="line-22"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.refs</span><span class="w"> </span><span class="kn">import</span> <span class="n">PathImageRef</span>
 </span><span id="line-23"><span class="kn">from</span><span class="w"> </span><span class="nn">lookbook.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stores</span><span class="p">,</span> <span class="n">get_stores</span>
@@ -275,106 +275,160 @@
 </span><span id="line-86"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 </span><span id="line-87"><span class="w">    </span><span class="sd">"""Score one image against one metric. Returns the bare value.</span>
 </span><span id="line-88">
-</span><span id="line-89"><span class="sd">    Caches into the manifest so repeated calls are free.</span>
-</span><span id="line-90"><span class="sd">    """</span>
-</span><span id="line-91">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-92">        <span class="n">ref</span> <span class="o">=</span> <span class="n">PathImageRef</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">ref</span><span class="p">)</span>
-</span><span id="line-93">    <span class="k">if</span> <span class="n">stores</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-94">        <span class="n">stores</span> <span class="o">=</span> <span class="n">get_stores</span><span class="p">(</span>
-</span><span id="line-95">            <span class="n">images_store</span><span class="o">=</span><span class="p">{},</span>
-</span><span id="line-96">            <span class="n">manifest_store</span><span class="o">=</span><span class="p">{},</span>
-</span><span id="line-97">            <span class="n">runs_store</span><span class="o">=</span><span class="p">{},</span>
-</span><span id="line-98">            <span class="n">embeddings</span><span class="o">=</span><span class="p">{},</span>
-</span><span id="line-99">        <span class="p">)</span>
-</span><span id="line-100">    <span class="n">s</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">scorers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">metric_id</span><span class="p">)</span>
-</span><span id="line-101">    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span><span class="n">scorers</span><span class="o">=</span><span class="p">[</span><span class="n">s</span><span class="p">],</span> <span class="n">selector</span><span class="o">=</span><span class="n">registry</span><span class="o">.</span><span class="n">selectors</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"top_k"</span><span class="p">))</span>
-</span><span id="line-102">    <span class="n">pipeline</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">ref</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stores</span><span class="o">=</span><span class="n">stores</span><span class="p">)</span>
-</span><span id="line-103">    <span class="k">return</span> <span class="n">value_of</span><span class="p">(</span><span class="n">stores</span><span class="o">.</span><span class="n">manifest</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">image_id</span><span class="p">,</span> <span class="n">metric_id</span><span class="p">)</span></div>
+</span><span id="line-89"><span class="sd">    A derived metric (such as ``face_quality``) has the metrics it reads scored first.</span>
+</span><span id="line-90"><span class="sd">    Caches into the manifest so repeated calls are free.</span>
+</span><span id="line-91"><span class="sd">    """</span>
+</span><span id="line-92">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-93">        <span class="n">ref</span> <span class="o">=</span> <span class="n">PathImageRef</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">ref</span><span class="p">)</span>
+</span><span id="line-94">    <span class="k">if</span> <span class="n">stores</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-95">        <span class="n">stores</span> <span class="o">=</span> <span class="n">get_stores</span><span class="p">(</span>
+</span><span id="line-96">            <span class="n">images_store</span><span class="o">=</span><span class="p">{},</span>
+</span><span id="line-97">            <span class="n">manifest_store</span><span class="o">=</span><span class="p">{},</span>
+</span><span id="line-98">            <span class="n">runs_store</span><span class="o">=</span><span class="p">{},</span>
+</span><span id="line-99">            <span class="n">embeddings</span><span class="o">=</span><span class="p">{},</span>
+</span><span id="line-100">        <span class="p">)</span>
+</span><span id="line-101">    <span class="n">scorer</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">scorers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">metric_id</span><span class="p">)</span>
+</span><span id="line-102">    <span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">(</span>
+</span><span id="line-103">        <span class="n">scorers</span><span class="o">=</span><span class="n">_with_required</span><span class="p">(</span><span class="n">scorer</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">stores</span><span class="o">.</span><span class="n">manifest</span><span class="p">),</span>
+</span><span id="line-104">        <span class="n">selector</span><span class="o">=</span><span class="n">registry</span><span class="o">.</span><span class="n">selectors</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"top_k"</span><span class="p">),</span>
+</span><span id="line-105">    <span class="p">)</span>
+</span><span id="line-106">    <span class="n">pipeline</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">ref</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">stores</span><span class="o">=</span><span class="n">stores</span><span class="p">)</span>
+</span><span id="line-107">    <span class="c1"># (the name of a scorer may differ from that of its metric: insightface, face_box)</span>
+</span><span id="line-108">    <span class="k">return</span> <span class="n">value_of</span><span class="p">(</span><span class="n">stores</span><span class="o">.</span><span class="n">manifest</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">image_id</span><span class="p">,</span> <span class="n">scorer</span><span class="o">.</span><span class="n">metric_id</span><span class="p">)</span></div>
 
-</span><span id="line-104">
-</span><span id="line-105">
+</span><span id="line-109">
+</span><span id="line-110">
+</span><span id="line-111"><span class="k">def</span><span class="w"> </span><span class="nf">_with_required</span><span class="p">(</span><span class="n">scorer</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">ImageRef</span><span class="p">,</span> <span class="n">manifest</span><span class="p">:</span> <span class="n">Manifest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span id="line-112"><span class="w">    </span><span class="sd">"""``scorer`` and the scorers of the metrics it reads, and of those they read.</span>
+</span><span id="line-113">
+</span><span id="line-114"><span class="sd">    A metric that is in the manifest is used as it is, however it was made. Only when the</span>
+</span><span id="line-115"><span class="sd">    registered scorer derived it from others does that one run again: the pipeline sees</span>
+</span><span id="line-116"><span class="sd">    whether its inputs changed. A metric without a scorer of its name (``face_box``)</span>
+</span><span id="line-117"><span class="sd">    comes from the scorer that writes it and was registered last. A mock is given the</span>
+</span><span id="line-118"><span class="sd">    output of mocks where there is one, and nothing else is.</span>
+</span><span id="line-119"><span class="sd">    """</span>
+</span><span id="line-120">    <span class="n">scorers</span> <span class="o">=</span> <span class="p">{</span><span class="n">scorer</span><span class="o">.</span><span class="n">metric_id</span><span class="p">:</span> <span class="n">scorer</span><span class="p">}</span>
+</span><span id="line-121">
+</span><span id="line-122">    <span class="k">def</span><span class="w"> </span><span class="nf">is_mock</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+</span><span id="line-123">        <span class="k">return</span> <span class="s2">"mock"</span> <span class="ow">in</span> <span class="nb">type</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+</span><span id="line-124">
+</span><span id="line-125">    <span class="k">def</span><span class="w"> </span><span class="nf">writers_of</span><span class="p">(</span><span class="n">metric_id</span><span class="p">):</span>
+</span><span id="line-126">        <span class="k">if</span> <span class="n">metric_id</span> <span class="ow">in</span> <span class="n">registry</span><span class="o">.</span><span class="n">scorers</span><span class="p">:</span>
+</span><span id="line-127">            <span class="k">yield</span> <span class="n">registry</span><span class="o">.</span><span class="n">scorers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">metric_id</span><span class="p">)</span>
+</span><span id="line-128">        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">registry</span><span class="o">.</span><span class="n">scorers</span><span class="p">)):</span>
+</span><span id="line-129">            <span class="n">candidate</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">scorers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span id="line-130">            <span class="k">if</span> <span class="n">candidate</span><span class="o">.</span><span class="n">metric_id</span> <span class="o">==</span> <span class="n">metric_id</span><span class="p">:</span>
+</span><span id="line-131">                <span class="k">yield</span> <span class="n">candidate</span>
+</span><span id="line-132">
+</span><span id="line-133">    <span class="k">def</span><span class="w"> </span><span class="nf">scorer_of</span><span class="p">(</span><span class="n">metric_id</span><span class="p">):</span>
+</span><span id="line-134">        <span class="n">there</span> <span class="o">=</span> <span class="n">get_annotation</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">ref</span><span class="o">.</span><span class="n">image_id</span><span class="p">,</span> <span class="n">metric_id</span><span class="p">)</span>
+</span><span id="line-135">        <span class="k">if</span> <span class="n">there</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-136">            <span class="k">for</span> <span class="n">writer</span> <span class="ow">in</span> <span class="n">writers_of</span><span class="p">(</span><span class="n">metric_id</span><span class="p">):</span>
+</span><span id="line-137">                <span class="n">own</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="s2">"config_hash"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+</span><span id="line-138">                <span class="n">derived</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">writer</span><span class="p">,</span> <span class="s2">"requires"</span><span class="p">,</span> <span class="p">())</span>
+</span><span id="line-139">                <span class="k">if</span> <span class="n">derived</span> <span class="ow">and</span> <span class="p">(</span><span class="n">there</span><span class="o">.</span><span class="n">config_hash</span> <span class="o">+</span> <span class="s2">"+"</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">own</span> <span class="o">+</span> <span class="s2">"+"</span><span class="p">):</span>
+</span><span id="line-140">                    <span class="k">return</span> <span class="n">writer</span>
+</span><span id="line-141">            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-142">        <span class="n">writers</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-143">            <span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">writers_of</span><span class="p">(</span><span class="n">metric_id</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_mock</span><span class="p">(</span><span class="n">scorer</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_mock</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+</span><span id="line-144">        <span class="p">]</span>
+</span><span id="line-145">        <span class="k">if</span> <span class="n">is_mock</span><span class="p">(</span><span class="n">scorer</span><span class="p">):</span>
+</span><span id="line-146">            <span class="n">writers</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">is_mock</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-147">        <span class="k">return</span> <span class="n">writers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">writers</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span id="line-148">
+</span><span id="line-149">    <span class="k">def</span><span class="w"> </span><span class="nf">add_inputs</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+</span><span id="line-150">        <span class="k">for</span> <span class="n">metric_id</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"requires"</span><span class="p">,</span> <span class="p">()):</span>
+</span><span id="line-151">            <span class="n">found</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">metric_id</span> <span class="ow">in</span> <span class="n">scorers</span> <span class="k">else</span> <span class="n">scorer_of</span><span class="p">(</span><span class="n">metric_id</span><span class="p">)</span>
+</span><span id="line-152">            <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-153">                <span class="n">scorers</span><span class="p">[</span><span class="n">metric_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">found</span>
+</span><span id="line-154">                <span class="n">add_inputs</span><span class="p">(</span><span class="n">found</span><span class="p">)</span>
+</span><span id="line-155">
+</span><span id="line-156">    <span class="n">add_inputs</span><span class="p">(</span><span class="n">scorer</span><span class="p">)</span>
+</span><span id="line-157">    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">scorers</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+</span><span id="line-158">
+</span><span id="line-159">
 <div class="viewcode-block" id="curate_for_character">
 <a class="viewcode-back" href="../../_autosummary/lookbook.facade.html#lookbook.curate_for_character">[docs]</a>
-</span><span id="line-106"><span class="k">def</span><span class="w"> </span><span class="nf">curate_for_character</span><span class="p">(</span>
-</span><span id="line-107">    <span class="n">source</span><span class="p">,</span>
-</span><span id="line-108">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-109">    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
-</span><span id="line-110">    <span class="n">face_detector</span><span class="p">:</span> <span class="n">PluginSpec</span> <span class="o">=</span> <span class="s2">"insightface"</span><span class="p">,</span>
-</span><span id="line-111">    <span class="n">stores</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Stores</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-112">    <span class="n">constraints</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-113"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RunResult</span><span class="p">:</span>
-</span><span id="line-114"><span class="w">    </span><span class="sd">"""Curate the best reference image(s) of a *known* character from a pool.</span>
-</span><span id="line-115">
-</span><span id="line-116"><span class="sd">    Opinionated facade over :func:`curate`, tuned for the "pick the</span>
-</span><span id="line-117"><span class="sd">    reference image of this one character" job (IP-adapter conditioning,</span>
-</span><span id="line-118"><span class="sd">    model-sheet seeding): every image is scored for resolution, sharpness,</span>
-</span><span id="line-119"><span class="sd">    exposure and face quality, then the top ``k`` are taken by the</span>
-</span><span id="line-120"><span class="sd">    composite ``face_quality`` metric.</span>
-</span><span id="line-121">
-</span><span id="line-122"><span class="sd">    Identity is *not* scored — the pool is assumed to already be one</span>
-</span><span id="line-123"><span class="sd">    character, so what matters is which frame shows them most usably: in</span>
-</span><span id="line-124"><span class="sd">    focus, well exposed, face clearly visible and well sized. To check</span>
-</span><span id="line-125"><span class="sd">    whether a *generation* still matches a locked reference, use</span>
-</span><span id="line-126"><span class="sd">    :func:`lookbook.compare_to_reference` instead.</span>
-</span><span id="line-127">
-</span><span id="line-128"><span class="sd">    `face_detector` names the registered face-box scorer:</span>
-</span><span id="line-129">
-</span><span id="line-130"><span class="sd">    - ``"insightface"`` — real RetinaFace detection; needs</span>
-</span><span id="line-131"><span class="sd">      ``pip install lookbook[person]``. The default.</span>
-</span><span id="line-132"><span class="sd">    - ``"mock_face"`` — the deterministic centred-box detector, for tests</span>
-</span><span id="line-133"><span class="sd">      and demos without the ML dependency.</span>
-</span><span id="line-134">
-</span><span id="line-135"><span class="sd">    Images with no detected face score ``0`` and sort last; the pool is</span>
-</span><span id="line-136"><span class="sd">    never filtered down to empty, so a small or awkward pool still yields</span>
-</span><span id="line-137"><span class="sd">    a best-effort pick.</span>
-</span><span id="line-138"><span class="sd">    """</span>
-</span><span id="line-139">    <span class="k">return</span> <span class="n">curate</span><span class="p">(</span>
-</span><span id="line-140">        <span class="n">source</span><span class="p">,</span>
-</span><span id="line-141">        <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span>
-</span><span id="line-142">        <span class="n">scorer_ids</span><span class="o">=</span><span class="p">(</span>
-</span><span id="line-143">            <span class="s2">"resolution"</span><span class="p">,</span>
-</span><span id="line-144">            <span class="s2">"blur"</span><span class="p">,</span>
-</span><span id="line-145">            <span class="s2">"exposure"</span><span class="p">,</span>
-</span><span id="line-146">            <span class="n">face_detector</span><span class="p">,</span>
-</span><span id="line-147">            <span class="s2">"face_area"</span><span class="p">,</span>
-</span><span id="line-148">            <span class="s2">"face_quality"</span><span class="p">,</span>
-</span><span id="line-149">        <span class="p">),</span>
-</span><span id="line-150">        <span class="n">selector_id</span><span class="o">=</span><span class="p">(</span><span class="s2">"top_k"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"metric_id"</span><span class="p">:</span> <span class="s2">"face_quality"</span><span class="p">}),</span>
-</span><span id="line-151">        <span class="n">stores</span><span class="o">=</span><span class="n">stores</span><span class="p">,</span>
-</span><span id="line-152">        <span class="n">constraints</span><span class="o">=</span><span class="n">constraints</span><span class="p">,</span>
-</span><span id="line-153">    <span class="p">)</span></div>
+</span><span id="line-160"><span class="k">def</span><span class="w"> </span><span class="nf">curate_for_character</span><span class="p">(</span>
+</span><span id="line-161">    <span class="n">source</span><span class="p">,</span>
+</span><span id="line-162">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-163">    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+</span><span id="line-164">    <span class="n">face_detector</span><span class="p">:</span> <span class="n">PluginSpec</span> <span class="o">=</span> <span class="s2">"insightface"</span><span class="p">,</span>
+</span><span id="line-165">    <span class="n">stores</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Stores</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-166">    <span class="n">constraints</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-167"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RunResult</span><span class="p">:</span>
+</span><span id="line-168"><span class="w">    </span><span class="sd">"""Curate the best reference image(s) of a *known* character from a pool.</span>
+</span><span id="line-169">
+</span><span id="line-170"><span class="sd">    Opinionated facade over :func:`curate`, tuned for the "pick the</span>
+</span><span id="line-171"><span class="sd">    reference image of this one character" job (IP-adapter conditioning,</span>
+</span><span id="line-172"><span class="sd">    model-sheet seeding): every image is scored for resolution, sharpness,</span>
+</span><span id="line-173"><span class="sd">    exposure and face quality, then the top ``k`` are taken by the</span>
+</span><span id="line-174"><span class="sd">    composite ``face_quality`` metric.</span>
+</span><span id="line-175">
+</span><span id="line-176"><span class="sd">    Identity is *not* scored — the pool is assumed to already be one</span>
+</span><span id="line-177"><span class="sd">    character, so what matters is which frame shows them most usably: in</span>
+</span><span id="line-178"><span class="sd">    focus, well exposed, face clearly visible and well sized. To check</span>
+</span><span id="line-179"><span class="sd">    whether a *generation* still matches a locked reference, use</span>
+</span><span id="line-180"><span class="sd">    :func:`lookbook.compare_to_reference` instead.</span>
+</span><span id="line-181">
+</span><span id="line-182"><span class="sd">    `face_detector` names the registered face-box scorer:</span>
+</span><span id="line-183">
+</span><span id="line-184"><span class="sd">    - ``"insightface"`` — real RetinaFace detection; needs</span>
+</span><span id="line-185"><span class="sd">      ``pip install lookbook[person]``. The default.</span>
+</span><span id="line-186"><span class="sd">    - ``"mock_face"`` — the deterministic centred-box detector, for tests</span>
+</span><span id="line-187"><span class="sd">      and demos without the ML dependency.</span>
+</span><span id="line-188">
+</span><span id="line-189"><span class="sd">    Images with no detected face score ``0`` and sort last; the pool is</span>
+</span><span id="line-190"><span class="sd">    never filtered down to empty, so a small or awkward pool still yields</span>
+</span><span id="line-191"><span class="sd">    a best-effort pick.</span>
+</span><span id="line-192"><span class="sd">    """</span>
+</span><span id="line-193">    <span class="k">return</span> <span class="n">curate</span><span class="p">(</span>
+</span><span id="line-194">        <span class="n">source</span><span class="p">,</span>
+</span><span id="line-195">        <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span>
+</span><span id="line-196">        <span class="n">scorer_ids</span><span class="o">=</span><span class="p">(</span>
+</span><span id="line-197">            <span class="s2">"resolution"</span><span class="p">,</span>
+</span><span id="line-198">            <span class="s2">"blur"</span><span class="p">,</span>
+</span><span id="line-199">            <span class="s2">"exposure"</span><span class="p">,</span>
+</span><span id="line-200">            <span class="n">face_detector</span><span class="p">,</span>
+</span><span id="line-201">            <span class="s2">"face_area"</span><span class="p">,</span>
+</span><span id="line-202">            <span class="s2">"face_quality"</span><span class="p">,</span>
+</span><span id="line-203">        <span class="p">),</span>
+</span><span id="line-204">        <span class="n">selector_id</span><span class="o">=</span><span class="p">(</span><span class="s2">"top_k"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"metric_id"</span><span class="p">:</span> <span class="s2">"face_quality"</span><span class="p">}),</span>
+</span><span id="line-205">        <span class="n">stores</span><span class="o">=</span><span class="n">stores</span><span class="p">,</span>
+</span><span id="line-206">        <span class="n">constraints</span><span class="o">=</span><span class="n">constraints</span><span class="p">,</span>
+</span><span id="line-207">    <span class="p">)</span></div>
 
-</span><span id="line-154">
-</span><span id="line-155">
+</span><span id="line-208">
+</span><span id="line-209">
 <div class="viewcode-block" id="curate_for_environment">
 <a class="viewcode-back" href="../../_autosummary/lookbook.facade.html#lookbook.curate_for_environment">[docs]</a>
-</span><span id="line-156"><span class="k">def</span><span class="w"> </span><span class="nf">curate_for_environment</span><span class="p">(</span>
-</span><span id="line-157">    <span class="n">source</span><span class="p">,</span>
-</span><span id="line-158">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-159">    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
-</span><span id="line-160">    <span class="n">stores</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Stores</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-161">    <span class="n">constraints</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-162"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RunResult</span><span class="p">:</span>
-</span><span id="line-163"><span class="w">    </span><span class="sd">"""Curate the best reference image(s) for a non-person subject.</span>
-</span><span id="line-164">
-</span><span id="line-165"><span class="sd">    Opinionated facade over :func:`curate` for pools where face detection</span>
-</span><span id="line-166"><span class="sd">    is moot — environment plates, prop references, style boards. Each</span>
-</span><span id="line-167"><span class="sd">    image is scored for resolution, sharpness and exposure, folded into</span>
-</span><span id="line-168"><span class="sd">    the composite ``technical_quality`` metric, and the top ``k`` are</span>
-</span><span id="line-169"><span class="sd">    taken.</span>
-</span><span id="line-170">
-</span><span id="line-171"><span class="sd">    Unlike :func:`curate_for_character` this needs no ML dependency — the</span>
-</span><span id="line-172"><span class="sd">    scorers run on Pillow + numpy (cv2 is used for sharpness when present,</span>
-</span><span id="line-173"><span class="sd">    with a numpy fallback otherwise).</span>
-</span><span id="line-174"><span class="sd">    """</span>
-</span><span id="line-175">    <span class="k">return</span> <span class="n">curate</span><span class="p">(</span>
-</span><span id="line-176">        <span class="n">source</span><span class="p">,</span>
-</span><span id="line-177">        <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span>
-</span><span id="line-178">        <span class="n">scorer_ids</span><span class="o">=</span><span class="p">(</span><span class="s2">"resolution"</span><span class="p">,</span> <span class="s2">"blur"</span><span class="p">,</span> <span class="s2">"exposure"</span><span class="p">,</span> <span class="s2">"technical_quality"</span><span class="p">),</span>
-</span><span id="line-179">        <span class="n">selector_id</span><span class="o">=</span><span class="p">(</span><span class="s2">"top_k"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"metric_id"</span><span class="p">:</span> <span class="s2">"technical_quality"</span><span class="p">}),</span>
-</span><span id="line-180">        <span class="n">stores</span><span class="o">=</span><span class="n">stores</span><span class="p">,</span>
-</span><span id="line-181">        <span class="n">constraints</span><span class="o">=</span><span class="n">constraints</span><span class="p">,</span>
-</span><span id="line-182">    <span class="p">)</span></div>
+</span><span id="line-210"><span class="k">def</span><span class="w"> </span><span class="nf">curate_for_environment</span><span class="p">(</span>
+</span><span id="line-211">    <span class="n">source</span><span class="p">,</span>
+</span><span id="line-212">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-213">    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+</span><span id="line-214">    <span class="n">stores</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Stores</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-215">    <span class="n">constraints</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-216"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RunResult</span><span class="p">:</span>
+</span><span id="line-217"><span class="w">    </span><span class="sd">"""Curate the best reference image(s) for a non-person subject.</span>
+</span><span id="line-218">
+</span><span id="line-219"><span class="sd">    Opinionated facade over :func:`curate` for pools where face detection</span>
+</span><span id="line-220"><span class="sd">    is moot — environment plates, prop references, style boards. Each</span>
+</span><span id="line-221"><span class="sd">    image is scored for resolution, sharpness and exposure, folded into</span>
+</span><span id="line-222"><span class="sd">    the composite ``technical_quality`` metric, and the top ``k`` are</span>
+</span><span id="line-223"><span class="sd">    taken.</span>
+</span><span id="line-224">
+</span><span id="line-225"><span class="sd">    Unlike :func:`curate_for_character` this needs no ML dependency — the</span>
+</span><span id="line-226"><span class="sd">    scorers run on Pillow + numpy (cv2 is used for sharpness when present,</span>
+</span><span id="line-227"><span class="sd">    with a numpy fallback otherwise).</span>
+</span><span id="line-228"><span class="sd">    """</span>
+</span><span id="line-229">    <span class="k">return</span> <span class="n">curate</span><span class="p">(</span>
+</span><span id="line-230">        <span class="n">source</span><span class="p">,</span>
+</span><span id="line-231">        <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span>
+</span><span id="line-232">        <span class="n">scorer_ids</span><span class="o">=</span><span class="p">(</span><span class="s2">"resolution"</span><span class="p">,</span> <span class="s2">"blur"</span><span class="p">,</span> <span class="s2">"exposure"</span><span class="p">,</span> <span class="s2">"technical_quality"</span><span class="p">),</span>
+</span><span id="line-233">        <span class="n">selector_id</span><span class="o">=</span><span class="p">(</span><span class="s2">"top_k"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"metric_id"</span><span class="p">:</span> <span class="s2">"technical_quality"</span><span class="p">}),</span>
+</span><span id="line-234">        <span class="n">stores</span><span class="o">=</span><span class="n">stores</span><span class="p">,</span>
+</span><span id="line-235">        <span class="n">constraints</span><span class="o">=</span><span class="n">constraints</span><span class="p">,</span>
+</span><span id="line-236">    <span class="p">)</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -389,7 +443,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=f0357c94"></script>
+    <script src="../../_static/documentation_options.js?v=c7cdf6fe"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
