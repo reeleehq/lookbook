@@ -32,20 +32,23 @@ from lookbook.registry import selectors
 def _on_unit_scale(values: list) -> np.ndarray:
     """``values`` on a 0..1 scale; a missing one counts as 0.
 
-    Values that are all in 0..1 are kept. Others (a raw ``blur`` has no upper bound)
-    are spread over 0..1, the lowest at 0 and the highest at 1.
+    Values that are all in 0..1 are kept. Otherwise (a raw ``blur`` has no upper bound)
+    all are spread over 0..1, the lowest at 0 and the highest at 1.
 
     >>> _on_unit_scale([0.25, None, 0.75]).tolist()
     [0.25, 0.0, 0.75]
     >>> _on_unit_scale([100, 300, 500, None]).tolist()
     [0.0, 0.5, 1.0, 0.0]
     """
-    q = np.array([np.nan if v is None else float(v) for v in values], dtype=np.float64)
+    q = np.array(
+        [np.nan if v is None else float(v or 0) for v in values], dtype=np.float64
+    )
     known = q[np.isfinite(q)]
-    if known.size and (known.min() < 0 or known.max() > 1):
+    rounding = 1e-6  # what a sum of parts may be off by
+    if known.size and (known.min() < -rounding or known.max() > 1 + rounding):
         low, spread = known.min(), known.max() - known.min()
         q = (q - low) / spread if spread else np.where(np.isfinite(q), 1.0, q)
-    return np.nan_to_num(q, nan=0.0, posinf=0.0, neginf=0.0).astype(np.float32)
+    return np.nan_to_num(q, nan=0.0, posinf=1.0, neginf=0.0).astype(np.float32)
 
 
 @dataclass
@@ -58,11 +61,13 @@ class FacilityLocation:
     where `sim` is cosine similarity (assumes embeddings are L2-normalized;
     if they are not, the selector normalizes them first) and `q(x)` is the
     annotation `quality_metric_id` for `x`, defaulting to 0 when absent. A metric that
-    goes outside 0..1 is spread over 0..1 among the candidates, so that the weights mean
-    the same whatever the metric.
+    goes outside 0..1 is spread over 0..1 among the candidates, so that its unit does
+    not matter. The first term adds up over all candidates, and quality over the chosen
+    ones: a `weight_quality` of 1 weighs the best quality like representing one more
+    candidate.
 
     `weight_quality=0` gives a pure-diversity selection. `weight_quality`
-    in 0.1–0.5 typically works well for "diverse but high-quality."
+    around 1 typically works well for "diverse but high-quality."
     """
 
     selector_id: str = "facility_location"

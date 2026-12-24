@@ -152,8 +152,9 @@ To diagnose pose coverage manually after a `person` curation:
 3. Compare to the recipe's `quotas` block (the YAML default is
    `front: 8, three_quarter: 4, …`).
 
-If the count is `< quota` for a bin, the candidate pool didn't have
-enough images of that pose type — tell the user to capture more.
+If the count is `< quota` for a bin and `k` is at least the sum of the quotas,
+the candidate pool didn't have enough images of that pose type — tell the user
+to capture more. With a smaller `k`, the quotas are scaled down to it.
 
 ## Anti-patterns to avoid
 
