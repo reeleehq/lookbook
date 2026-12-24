@@ -217,7 +217,9 @@ def select(self, candidates, manifest, k, constraints=None):
     for r in candidates:
         b = value_of(manifest, r.image_id, bin_attr)
         by_bin.setdefault(b, []).append(r)
-    wanted = {b: min(quota, len(by_bin[b])) for b, quota in quotas.items() if b in by_bin}
+    wanted = {
+        b: min(quota, len(by_bin[b])) for b, quota in quotas.items() if b in by_bin
+    }
     out = []
     for bin_name, share in _share_out(k, wanted).items():
         sub = self.inner_selector.select(
