@@ -102,13 +102,12 @@ class Stores:
 def _file_name(image_id: str) -> str:
     """``image_id`` with what a file name may not have percent-encoded.
 
-    >>> _file_name("été/n° 1"), _file_name("..")
-    ('été%2Fn%C2%B0 1', '%2E%2E')
+    >>> _file_name("été/n° 1.a"), _file_name("..")
+    ('été%2Fn%C2%B0 1.a', '%2E%2E')
     """
-    if set(image_id) == {"."}:
-        return image_id.replace(".", "%2E")
-    return "".join(
-        c if c.isalnum() or c in "-_. " else quote(c, safe="") for c in image_id
+    rest = image_id.lstrip(".")  # (a file whose name starts with a dot is hidden)
+    return "%2E" * (len(image_id) - len(rest)) + "".join(
+        c if c.isalnum() or c in "-_. " else quote(c, safe="") for c in rest
     )
 
 

@@ -248,7 +248,9 @@ class Pipeline:
                 vec = emb.embed(ref)
                 # Store as plain list so the default JSON codec works.
                 space_store[ref.image_id] = (
-                    vec.tolist() if hasattr(vec, "tolist") else np.asarray(vec).tolist()
+                    vec.tolist()
+                    if hasattr(vec, "tolist")
+                    else np.asarray(list(vec)).tolist()
                 )
                 put_annotation(
                     manifest,
@@ -268,15 +270,19 @@ class Pipeline:
         sel_constraints = dict(constraints or {})
         sel_space = getattr(self.selector, "embedding_space", None)
         try:  # (a space on disk that was not opened yet is not "in" the mapping)
-            space_store = stores.embeddings[sel_space] if sel_space else None
+            space_store = stores.embeddings[sel_space] if sel_space else {}
         except KeyError:
-            space_store = None
-        if space_store is not None:
-            sel_constraints["embeddings"] = {
-                r.image_id: np.asarray(space_store[r.image_id], dtype=np.float32)
-                for r in survivors
-                if r.image_id in space_store
-            }
+            space_store = {}
+        stored = {
+            r.image_id: np.asarray(space_store[r.image_id], dtype=np.float32)
+            for r in survivors
+            if r.image_id in space_store
+        }
+        if stored:
+            given = {}
+            if sel_space not in {emb.space_id for emb in self.embedders}:
+                given = sel_constraints.get("embeddings") or {}  # the caller's own win
+            sel_constraints["embeddings"] = {**stored, **given}
 
         kept = self.selector.select(
             survivors, manifest, k=k, constraints=sel_constraints

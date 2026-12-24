@@ -136,7 +136,7 @@ def _with_required(scorer, ref: ImageRef, manifest: Manifest) -> list:
             for writer in writers_of(metric_id):
                 own = getattr(writer, "config_hash", "")
                 derived = getattr(writer, "requires", ())
-                if derived and there.config_hash.partition("+")[0] == own:
+                if derived and (there.config_hash + "+").startswith(own + "+"):
                     return writer
             return None
         writers = [

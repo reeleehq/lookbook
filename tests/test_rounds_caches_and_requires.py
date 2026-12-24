@@ -251,6 +251,7 @@ def test_a_derived_input_is_made_again_when_its_own_input_changed(photos):
     no_face = ("mock_face", {"simulate_no_face": True})
     curate([ref], k=1, scorer_ids=(no_face,), stores=stores)
     assert score(ref, metric_id="face_quality", stores=stores) == 0
+    assert stores.manifest[(ref.image_id, "face_area")].value["size_bin"] == "no_face"
 
 
 def test_a_derived_score_without_its_inputs_is_not_kept(photos):
@@ -321,7 +322,9 @@ def test_each_space_has_a_folder_and_ids_may_be_paths(photos, tmp_path, monkeypa
     assert dict(again.items()) == {"shots/0": [1.0, 2.0]}
     long = "\u56fe" * 60
     again[long] = again[".."] = [1.0]
-    assert set(again) == {"shots/0", long, ".."}
+    again[".hidden"] = [1.0]
+    assert set(again) == {"shots/0", long, "..", ".hidden"}
+    assert again[".hidden"] == [1.0]
 
 
 def test_embeddings_on_disk_are_found_without_the_embedder(photos, tmp_path):
@@ -345,3 +348,25 @@ def test_http_gives_and_keeps_the_same_score(photos, tmp_path):
         assert kept.value == answer["value"]
     finally:
         http.reset_stores(None)
+
+
+@pytest.mark.parametrize("left_before", [False, True])
+@pytest.mark.parametrize("on_disk", [False, True])
+def test_the_vectors_of_the_caller_win(photos, tmp_path, left_before, on_disk):
+    stores = get_stores(root=str(tmp_path)) if on_disk else _in_memory()
+    if left_before:
+        if not on_disk:
+            stores.embeddings["mine"] = {}
+        for ref in photos:
+            stores.embeddings["mine"][ref.image_id] = [1.0, 0.0]
+    # the first two are alike, and so are the last two
+    vectors = {
+        ref.image_id: np.eye(2)[i // 2] + [0, 0.01 * i] for i, ref in enumerate(photos)
+    }
+    given = {"embeddings": vectors}
+    by_variety = ("facility_location", {"embedding_space": "mine"})
+    kept = curate(
+        photos, k=2, selector_id=by_variety, constraints=given, stores=stores
+    ).kept
+    first, second = (_ids(photos).index(image_id) // 2 for image_id in _ids(kept))
+    assert first != second
