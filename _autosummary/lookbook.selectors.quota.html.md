@@ -18,6 +18,10 @@ Typical use for character LoRAs:
 > # via curate(…)
 > constraints = {“quotas”: {“front”: 8, “three_quarter”: 5, “profile”: 3, “back”: 1}}
 
+When the quotas ask for more than K images, K is shared out over the bins: one for
+each as far as K goes, then in proportion to what each can give (its quota, or its
+survivors when there are fewer).
+
 If a bin doesn’t reach its quota (not enough survivors there), the deficit
 falls back to the highest-quality survivors from any bin so the kept-set
 size still hits K when possible. Set `strict=True` to disable that fallback.

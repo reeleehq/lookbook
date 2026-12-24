@@ -244,7 +244,7 @@
 <p>Pre-recorded decisions (a list of <code class="docutils literal notranslate"><span class="pre">InteractiveDecision</span></code>) are accepted in place of the callable — handy for tests, headless replays, and agent-scripted flows.</p>
 </section>
 <section id="local-path-on-every-imageref">
-<span id="local_path-on-every-imageref"></span><h3><code class="docutils literal notranslate"><span class="pre">local_path()</span></code> on every ImageRef<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#local-path-on-every-imageref" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#local-path-on-every-imageref'">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">local_path()</span></code> on every ImageRef<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#local-path-on-every-imageref" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#local-path-on-every-imageref'">¶</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">PathImageRef</span></code>, <code class="docutils literal notranslate"><span class="pre">BytesImageRef</span></code>, and <code class="docutils literal notranslate"><span class="pre">UrlImageRef</span></code> all expose <code class="docutils literal notranslate"><span class="pre">local_path(cache_dir=None)</span> <span class="pre">-&gt;</span> <span class="pre">str</span></code>. Path refs return their existing path; bytes/url refs materialize once into a content-addressed cache (honors <code class="docutils literal notranslate"><span class="pre">$LOOKBOOK_REFS_CACHE_DIR</span></code>). The free function <code class="docutils literal notranslate"><span class="pre">lookbook.to_local_path(ref)</span></code> dispatches across all subtypes — useful when downstream tools (ffmpeg, fal upload) need a real file.</p>
 </section>
 </section>
@@ -330,7 +330,7 @@
 
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-10 18:01 UTC from <a href="https://github.com/reeleehq/lookbook/commit/7f13a53cf4aaef0c29338606e570c1f58f699944">7f13a53</a> (main) · lookbook 0.0.14 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 06:53 UTC from <a href="https://github.com/reeleehq/lookbook/commit/3895cfc5ff56bc0b3a5b8b257489ad7dbf6bfd40">3895cfc</a> (main) · lookbook 0.0.15 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -360,7 +360,7 @@
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=544df88d"></script>
+<script src="_static/documentation_options.js?v=f0357c94"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>

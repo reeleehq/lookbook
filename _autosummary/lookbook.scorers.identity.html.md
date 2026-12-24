@@ -211,7 +211,7 @@ JSON-able view (what the scorer writes to the manifest).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### lookbook.scorers.identity.compare_to_reference(reference_image, candidate_image, , embedder='arcface', threshold=0.85, aggregation='max', normalization='rescale')
+### lookbook.scorers.identity.compare_to_reference(reference_image, candidate_image, `*`, embedder='arcface', threshold=0.85, aggregation='max', normalization='rescale')
 
 Compare a candidate to a reference in one call → [`SimilarityResult`](#lookbook.scorers.identity.SimilarityResult).
 
@@ -257,7 +257,7 @@ has zero magnitude, which is what a no-face ArcFace embedding yields).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### lookbook.scorers.identity.normalize_cosine(cosine, , normalization='rescale')
+### lookbook.scorers.identity.normalize_cosine(cosine, `*`, normalization='rescale')
 
 Map a cosine in `[-1, 1]` onto `[0, 1]` (1 = identical direction).
 

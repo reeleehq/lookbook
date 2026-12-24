@@ -39,7 +39,7 @@ Two `on_decision` shapes are supported:
 | [`InteractiveDecision`](#lookbook.interactive.InteractiveDecision)(\*[, keep, reject, stop])   | One round's verdict from the caller.   |
 |--------------------------------------------------------------------------------------------------|----------------------------------------|
 
-### *class* lookbook.interactive.InteractiveDecision(, keep=(), reject=(), stop=False)
+### *class* lookbook.interactive.InteractiveDecision(`*`, keep=(), reject=(), stop=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -79,7 +79,7 @@ confirmed-kept set so far (clipped to `k`).
 * **Type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### lookbook.interactive.curate_interactive(source, , on_decision, k=20, present=8, max_rounds=20, scorer_ids=('random_score',), embedder_ids=(), filter_ids=(), selector_id='top_k', stores=None, constraints=None)
+### lookbook.interactive.curate_interactive(source, `*`, on_decision, k=20, present=8, max_rounds=20, scorer_ids=('random_score',), embedder_ids=(), filter_ids=(), selector_id='top_k', stores=None, constraints=None)
 
 Run the pipeline in rounds, taking keep/reject decisions per round.
 

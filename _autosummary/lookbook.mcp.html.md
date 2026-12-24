@@ -81,6 +81,10 @@ Common recipes:
 > - `diverse`       : DINOv2 embeddings + facility-location.
 > - `diverse_clip`  : same with CLIP semantic embeddings.
 > - `person`
+>   ```rst
+>   full character LoRA recipe (face detection +
+>   ```
+
 >   : ArcFace identity + pose-bin quotas).
 > - `person_mock`   : person without model downloads (testing).
 
@@ -176,7 +180,7 @@ re-running with the same metric_id and config is free.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### lookbook.mcp.mk_lookbook_mcp(, name='lookbook')
+### lookbook.mcp.mk_lookbook_mcp(`*`, name='lookbook')
 
 Build a FastMCP server exposing the lookbook curation verbs.
 
@@ -191,7 +195,7 @@ The server uses the same Stores singleton as `lookbook.http`, so an
 HTTP server and an MCP server backed by the same data folder share
 the manifest and the runs index.
 
-### lookbook.mcp.serve(, transport='stdio', \*\*kwargs)
+### lookbook.mcp.serve(`*`, transport='stdio', \*\*kwargs)
 
 Run the lookbook MCP server.
 

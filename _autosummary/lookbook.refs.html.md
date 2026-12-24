@@ -39,7 +39,7 @@ Return the raw image bytes.
 * **Return type:**
   [`bytes`](#lookbook.refs.BytesImageRef.bytes)
 
-#### local_path(, cache_dir=None)
+#### local_path(`*`, cache_dir=None)
 
 Materialize the bytes into a file (cached by image_id).
 
@@ -63,7 +63,7 @@ Return the raw image bytes.
 * **Return type:**
   [`bytes`](#lookbook.refs.PathImageRef.bytes)
 
-#### local_path(, cache_dir=None)
+#### local_path(`*`, cache_dir=None)
 
 Return the existing on-disk path. `cache_dir` is ignored.
 
@@ -89,7 +89,7 @@ Return the raw image bytes.
 * **Return type:**
   [`bytes`](#lookbook.refs.UrlImageRef.bytes)
 
-#### local_path(, cache_dir=None)
+#### local_path(`*`, cache_dir=None)
 
 Download (once) and return the local path.
 
@@ -100,7 +100,7 @@ Download (once) and return the local path.
 
 Open the image (a PIL image).
 
-### lookbook.refs.to_local_path(ref, , cache_dir=None)
+### lookbook.refs.to_local_path(ref, `*`, cache_dir=None)
 
 Return a filesystem path where the bytes of `ref` can be read.
 

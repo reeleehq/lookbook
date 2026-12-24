@@ -27,7 +27,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 An ordered set of scorers + embedders + filters + a final selector.
 
-#### run(candidates, , k, stores=None, constraints=None, run_id=None)
+#### run(candidates, `*`, k, stores=None, constraints=None, run_id=None)
 
 Score, embed, filter, and select.
 

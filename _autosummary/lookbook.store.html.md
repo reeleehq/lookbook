@@ -29,7 +29,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Bundle of all stores lookbook uses for persistence.
 
-### lookbook.store.get_stores(, root=None, images_store=None, manifest_store=None, runs_store=None, embeddings=None)
+### lookbook.store.get_stores(`*`, root=None, images_store=None, manifest_store=None, runs_store=None, embeddings=None)
 
 Build the lookbook Stores bundle.
 

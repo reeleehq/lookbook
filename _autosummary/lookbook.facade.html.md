@@ -20,7 +20,7 @@ takes registry names, optionally paired with config overrides as a
 | [`resolve_plugin`](#lookbook.facade.resolve_plugin)(reg, spec, \*[, fresh])       | Look up a plugin from a registry, optionally with config overrides.      |
 | [`score`](#lookbook.facade.score)(ref, \*, metric_id[, stores])          | Score one image against one metric.                                      |
 
-### lookbook.facade.curate(source, , k=20, scorer_ids=('random_score',), embedder_ids=(), filter_ids=(), selector_id='top_k', diagnose_clusters=0, stores=None, constraints=None)
+### lookbook.facade.curate(source, `*`, k=20, scorer_ids=('random_score',), embedder_ids=(), filter_ids=(), selector_id='top_k', diagnose_clusters=0, stores=None, constraints=None)
 
 High-level facade: ingest a source, run a pipeline, return the result.
 
@@ -33,7 +33,7 @@ and writes the result into the report’s `notes`.
 * **Return type:**
   [`RunResult`](lookbook.pipeline.html.md#lookbook.pipeline.RunResult)
 
-### lookbook.facade.curate_for_character(source, , k=1, face_detector='insightface', stores=None, constraints=None)
+### lookbook.facade.curate_for_character(source, `*`, k=1, face_detector='insightface', stores=None, constraints=None)
 
 Curate the best reference image(s) of a *known* character from a pool.
 
@@ -63,7 +63,7 @@ a best-effort pick.
 * **Return type:**
   [`RunResult`](lookbook.pipeline.html.md#lookbook.pipeline.RunResult)
 
-### lookbook.facade.curate_for_environment(source, , k=1, stores=None, constraints=None)
+### lookbook.facade.curate_for_environment(source, `*`, k=1, stores=None, constraints=None)
 
 Curate the best reference image(s) for a non-person subject.
 
@@ -80,7 +80,7 @@ with a numpy fallback otherwise).
 * **Return type:**
   [`RunResult`](lookbook.pipeline.html.md#lookbook.pipeline.RunResult)
 
-### lookbook.facade.resolve_plugin(reg, spec, , fresh=False)
+### lookbook.facade.resolve_plugin(reg, spec, `*`, fresh=False)
 
 Look up a plugin from a registry, optionally with config overrides.
 
@@ -88,7 +88,7 @@ Look up a plugin from a registry, optionally with config overrides.
 `fresh=True` (used for filters with internal state), returns a brand
 new instance even when no overrides are given.
 
-### lookbook.facade.score(ref, , metric_id, stores=None)
+### lookbook.facade.score(ref, `*`, metric_id, stores=None)
 
 Score one image against one metric. Returns the bare value.
 

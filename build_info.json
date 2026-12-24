@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-10T18:01:36Z",
+  "built_at": "2026-12-24T06:53:06Z",
   "package": {
     "name": "lookbook",
-    "version": "0.0.14",
+    "version": "0.0.15",
     "display_name": "lookbook",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "7f13a53cf4aaef0c29338606e570c1f58f699944",
-    "short_commit": "7f13a53",
+    "commit": "3895cfc5ff56bc0b3a5b8b257489ad7dbf6bfd40",
+    "short_commit": "3895cfc",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/lookbook",
-    "commit_url": "https://github.com/reeleehq/lookbook/commit/7f13a53cf4aaef0c29338606e570c1f58f699944",
+    "commit_url": "https://github.com/reeleehq/lookbook/commit/3895cfc5ff56bc0b3a5b8b257489ad7dbf6bfd40",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/lookbook",
-    "sha": "7f13a53cf4aaef0c29338606e570c1f58f699944",
+    "sha": "3895cfc5ff56bc0b3a5b8b257489ad7dbf6bfd40",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48610474356",
-    "run_url": "https://github.com/reeleehq/lookbook/actions/runs/48610474356",
+    "run_id": "51530410403",
+    "run_url": "https://github.com/reeleehq/lookbook/actions/runs/51530410403",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.14",
-    "relation": "same",
+    "latest": "0.0.16",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/lookbook && cd lookbook\ngit checkout 7f13a53cf4aaef0c29338606e570c1f58f699944\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/lookbook && cd lookbook\ngit checkout 3895cfc5ff56bc0b3a5b8b257489ad7dbf6bfd40\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.15) is behind the latest release on PyPI (0.0.16): `pip install lookbook` gives newer code than these docs describe."
+    ]
   }
 }

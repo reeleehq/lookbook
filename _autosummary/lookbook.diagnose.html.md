@@ -15,7 +15,7 @@ question. Selectors *choose*; diagnosers *describe*.
 | [`cluster_coverage`](#lookbook.diagnose.cluster_coverage)(candidates, kept, embeddings, \*)   | Cluster the candidate embeddings into `n_clusters` and report coverage.   |
 |-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
 
-### lookbook.diagnose.cluster_coverage(candidates, kept, embeddings, , n_clusters=12, random_state=0)
+### lookbook.diagnose.cluster_coverage(candidates, kept, embeddings, `*`, n_clusters=12, random_state=0)
 
 Cluster the candidate embeddings into `n_clusters` and report coverage.
 

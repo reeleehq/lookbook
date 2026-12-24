@@ -26,7 +26,7 @@ the `lookbook serve` CLI command).
 | [`score_image`](#lookbook.http.score_image)(\*[, source_path, image_id])         | Score a single image by metric id.                                  |
 | [`serve`](#lookbook.http.serve)(\*[, host, port])                          | Run the lookbook HTTP server (uvicorn under the hood).              |
 
-### lookbook.http.compare_to_reference(, reference_paths, candidate_path, embedder='arcface', threshold=0.85, aggregation='max', normalization='rescale')
+### lookbook.http.compare_to_reference(`*`, reference_paths, candidate_path, embedder='arcface', threshold=0.85, aggregation='max', normalization='rescale')
 
 Identity/likeness of a candidate vs a locked reference (or pool).
 
@@ -41,7 +41,7 @@ The pass/fail is **advisory** — the caller decides whether to act on it.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### lookbook.http.curate_source(source_path, , k=20, recipe='funnel')
+### lookbook.http.curate_source(source_path, `*`, k=20, recipe='funnel')
 
 Run a recipe on a directory of images. Returns the run record.
 
@@ -101,7 +101,7 @@ All run ids stored on the server.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### lookbook.http.mk_lookbook_app(, app=None, \*\*kwargs)
+### lookbook.http.mk_lookbook_app(`*`, app=None, \*\*kwargs)
 
 Build a FastAPI app exposing the lookbook HTTP surface.
 
@@ -116,7 +116,7 @@ and takes a JSON body — which is the pattern most agent clients
 
 Replace the server-wide stores. Used by tests; rare otherwise.
 
-### lookbook.http.score_image(, source_path='', image_id='', metric_id)
+### lookbook.http.score_image(`*`, source_path='', image_id='', metric_id)
 
 Score a single image by metric id.
 
@@ -126,6 +126,6 @@ Pass either `source_path` (file path on the server) or `image_id`
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### lookbook.http.serve(, host='127.0.0.1', port=8000, \*\*kwargs)
+### lookbook.http.serve(`*`, host='127.0.0.1', port=8000, \*\*kwargs)
 
 Run the lookbook HTTP server (uvicorn under the hood).

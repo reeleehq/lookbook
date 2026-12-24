@@ -141,7 +141,7 @@ numpy. It’s the right default for “best K from N” when diversity matters:<
 <div><p>f(S) = sum over y in V of max over x in S of similarity(x, y)</p>
 <blockquote>
 <div><ul class="simple">
-<li><p>alpha * sum over x in S of quality(x)</p></li>
+<li><p>alpha * sum over x in S of quality(x)     # quality on a 0..1 scale</p></li>
 </ul>
 </div></blockquote>
 </div></blockquote>
@@ -171,9 +171,13 @@ them from <code class="code docutils literal notranslate"><span class="pre">stor
 </div>
 <p>where <code class="code docutils literal notranslate"><span class="pre">sim</span></code> is cosine similarity (assumes embeddings are L2-normalized;
 if they are not, the selector normalizes them first) and <code class="code docutils literal notranslate"><span class="pre">q(x)</span></code> is the
-annotation <code class="code docutils literal notranslate"><span class="pre">quality_metric_id</span></code> for <code class="code docutils literal notranslate"><span class="pre">x</span></code>, defaulting to 0 when absent.</p>
+annotation <code class="code docutils literal notranslate"><span class="pre">quality_metric_id</span></code> for <code class="code docutils literal notranslate"><span class="pre">x</span></code>, defaulting to 0 when absent. A metric that
+goes outside 0..1 is spread over 0..1 among the candidates, so that its unit does
+not matter. The first term adds up over all candidates, and quality over the chosen
+ones: a <code class="code docutils literal notranslate"><span class="pre">weight_quality</span></code> of 1 weighs the best quality like representing one more
+candidate.</p>
 <p><code class="code docutils literal notranslate"><span class="pre">weight_quality=0</span></code> gives a pure-diversity selection. <code class="code docutils literal notranslate"><span class="pre">weight_quality</span></code>
-in 0.1–0.5 typically works well for “diverse but high-quality.”</p>
+around 1 typically works well for “diverse but high-quality.”</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -208,7 +212,7 @@ in 0.1–0.5 typically works well for “diverse but high-quality.”</p>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=544df88d"></script>
+<script src="../_static/documentation_options.js?v=f0357c94"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -2,33 +2,32 @@
 
 > Distill raw image pools into optimized, high-diversity reference sets for character model training.
 
-
 ## Pages
 
 - [lookbook](index.html.md): Distill raw image pools into optimized, high-diversity reference sets for training personalized mode...
-- [API reference](api.html.md): | &#96;lookbook&#96;   | lookbook — distill image pools into reference sets for personalized model training....
+- [API reference](api.html.md): | lookbook | lookbook — distill image pools into reference sets for personalized model training. |
 - [lookbook](_autosummary/lookbook.html.md): lookbook — distill image pools into reference sets for personalized model training.
 - [lookbook.registry](_autosummary/lookbook.registry.html.md): Plugin registry for scorers, filters, embedders, selectors.
 - [lookbook.base](_autosummary/lookbook.base.html.md): Core protocols and types for lookbook.
 - [lookbook.diagnose](_autosummary/lookbook.diagnose.html.md): Set-level diagnosis: what does the kept set cover, what’s missing.
 - [lookbook.embedders](_autosummary/lookbook.embedders.html.md): Embedders: vector representations per image.
 - [lookbook.embedders.arcface](_autosummary/lookbook.embedders.arcface.html.md): ArcFace identity embedder.
-- [lookbook.embedders.clip](_autosummary/lookbook.embedders.clip.html.md): CLIP embedder via &#96;transformers&#96;.
-- [lookbook.embedders.dinov2](_autosummary/lookbook.embedders.dinov2.html.md): DINOv2 embedder via &#96;transformers&#96;.
+- [lookbook.embedders.clip](_autosummary/lookbook.embedders.clip.html.md): CLIP embedder via transformers.
+- [lookbook.embedders.dinov2](_autosummary/lookbook.embedders.dinov2.html.md): DINOv2 embedder via transformers.
 - [lookbook.embedders.mock](_autosummary/lookbook.embedders.mock.html.md): Deterministic mock embedder for tests and end-to-end orchestration.
 - [lookbook.facade](_autosummary/lookbook.facade.html.md): High-level facades — the one-call entry points into the pipeline.
-- [lookbook.filters](_autosummary/lookbook.filters.html.md): Filters: per-image keep/drop decisions. Registered into &#96;registry.filters&#96;.
+- [lookbook.filters](_autosummary/lookbook.filters.html.md): Filters: per-image keep/drop decisions. Registered into registry.filters.
 - [lookbook.filters.person](_autosummary/lookbook.filters.person.html.md): Person-LoRA filters — Phase 3.
 - [lookbook.filters.technical](_autosummary/lookbook.filters.technical.html.md): Phase 1 filters — cheap funnel.
-- [lookbook.http](_autosummary/lookbook.http.html.md): HTTP surface for lookbook, built with &#96;qh&#96; over FastAPI.
+- [lookbook.http](_autosummary/lookbook.http.html.md): HTTP surface for lookbook, built with qh over FastAPI.
 - [lookbook.interactive](_autosummary/lookbook.interactive.html.md): Interactive curate loop — keep the human in the loop.
 - [lookbook.io](_autosummary/lookbook.io.html.md): IO: ingest sources into ImageRefs, export results to disk.
 - [lookbook.io.ingest](_autosummary/lookbook.io.ingest.html.md): Materialize a source into a list of ImageRefs.
 - [lookbook.manifest](_autosummary/lookbook.manifest.html.md): Helpers for reading and writing the manifest.
-- [lookbook.mcp](_autosummary/lookbook.mcp.html.md): MCP surface for lookbook, built with &#96;fastmcp&#96;.
+- [lookbook.mcp](_autosummary/lookbook.mcp.html.md): MCP surface for lookbook, built with fastmcp.
 - [lookbook.pipeline](_autosummary/lookbook.pipeline.html.md): Pipeline orchestrator.
 - [lookbook.profiles](_autosummary/lookbook.profiles.html.md): Subject profiles — declarative recipes loaded from YAML.
-- [lookbook.refs](_autosummary/lookbook.refs.html.md): Concrete &#96;ImageRef&#96; implementations.
+- [lookbook.refs](_autosummary/lookbook.refs.html.md): Concrete ImageRef implementations.
 - [lookbook.report](_autosummary/lookbook.report.html.md): Run report — what happened during a curation pass.
 - [lookbook.scorers](_autosummary/lookbook.scorers.html.md): Scorers: per-image annotation producers.
 - [lookbook.scorers.identity](_autosummary/lookbook.scorers.identity.html.md): Cross-image identity / likeness scorer — compare a candidate to a reference.
@@ -39,8 +38,8 @@
 - [lookbook.selectors.submodular](_autosummary/lookbook.selectors.submodular.html.md): Submodular selectors over embedding spaces.
 - [lookbook.selectors.topk](_autosummary/lookbook.selectors.topk.html.md): Top-K selector: pick the K highest-scoring images by a single metric.
 - [lookbook.store](_autosummary/lookbook.store.html.md): Repository pattern for lookbook persistence.
-- [For AI agents](ai-agents.html.md): &#96;lookbook&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-10 18:01 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [For AI agents](ai-agents.html.md): lookbook ships artifacts for coding agents alongside its code. This page lists
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 06:53 UTC from commit 3895cfc on branch main, for lookboo...
 
 ## Optional
 

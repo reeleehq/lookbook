@@ -83,7 +83,7 @@ Return the raw image bytes.
 * **Return type:**
   [`bytes`](#lookbook.BytesImageRef.bytes)
 
-#### local_path(, cache_dir=None)
+#### local_path(`*`, cache_dir=None)
 
 Materialize the bytes into a file (cached by image_id).
 
@@ -196,7 +196,7 @@ Open the image (a PIL image).
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### *class* lookbook.InteractiveDecision(, keep=(), reject=(), stop=False)
+### *class* lookbook.InteractiveDecision(`*`, keep=(), reject=(), stop=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -249,7 +249,7 @@ Return the raw image bytes.
 * **Return type:**
   [`bytes`](#lookbook.PathImageRef.bytes)
 
-#### local_path(, cache_dir=None)
+#### local_path(`*`, cache_dir=None)
 
 Return the existing on-disk path. `cache_dir` is ignored.
 
@@ -266,7 +266,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 An ordered set of scorers + embedders + filters + a final selector.
 
-#### run(candidates, , k, stores=None, constraints=None, run_id=None)
+#### run(candidates, `*`, k, stores=None, constraints=None, run_id=None)
 
 Score, embed, filter, and select.
 
@@ -405,7 +405,7 @@ Return the raw image bytes.
 * **Return type:**
   [`bytes`](#lookbook.UrlImageRef.bytes)
 
-#### local_path(, cache_dir=None)
+#### local_path(`*`, cache_dir=None)
 
 Download (once) and return the local path.
 
@@ -416,7 +416,7 @@ Download (once) and return the local path.
 
 Open the image (a PIL image).
 
-### lookbook.compare_to_reference(reference_image, candidate_image, , embedder='arcface', threshold=0.85, aggregation='max', normalization='rescale')
+### lookbook.compare_to_reference(reference_image, candidate_image, `*`, embedder='arcface', threshold=0.85, aggregation='max', normalization='rescale')
 
 Compare a candidate to a reference in one call → [`SimilarityResult`](#lookbook.SimilarityResult).
 
@@ -441,7 +441,7 @@ can be anything (tests pass plain ids).
 * **Return type:**
   [`SimilarityResult`](lookbook.scorers.identity.html.md#lookbook.scorers.identity.SimilarityResult)
 
-### lookbook.curate(source, , k=20, scorer_ids=('random_score',), embedder_ids=(), filter_ids=(), selector_id='top_k', diagnose_clusters=0, stores=None, constraints=None)
+### lookbook.curate(source, `*`, k=20, scorer_ids=('random_score',), embedder_ids=(), filter_ids=(), selector_id='top_k', diagnose_clusters=0, stores=None, constraints=None)
 
 High-level facade: ingest a source, run a pipeline, return the result.
 
@@ -454,7 +454,7 @@ and writes the result into the report’s `notes`.
 * **Return type:**
   [`RunResult`](lookbook.pipeline.html.md#lookbook.pipeline.RunResult)
 
-### lookbook.curate_for_character(source, , k=1, face_detector='insightface', stores=None, constraints=None)
+### lookbook.curate_for_character(source, `*`, k=1, face_detector='insightface', stores=None, constraints=None)
 
 Curate the best reference image(s) of a *known* character from a pool.
 
@@ -484,7 +484,7 @@ a best-effort pick.
 * **Return type:**
   [`RunResult`](lookbook.pipeline.html.md#lookbook.pipeline.RunResult)
 
-### lookbook.curate_for_environment(source, , k=1, stores=None, constraints=None)
+### lookbook.curate_for_environment(source, `*`, k=1, stores=None, constraints=None)
 
 Curate the best reference image(s) for a non-person subject.
 
@@ -501,7 +501,7 @@ with a numpy fallback otherwise).
 * **Return type:**
   [`RunResult`](lookbook.pipeline.html.md#lookbook.pipeline.RunResult)
 
-### lookbook.curate_interactive(source, , on_decision, k=20, present=8, max_rounds=20, scorer_ids=('random_score',), embedder_ids=(), filter_ids=(), selector_id='top_k', stores=None, constraints=None)
+### lookbook.curate_interactive(source, `*`, on_decision, k=20, present=8, max_rounds=20, scorer_ids=('random_score',), embedder_ids=(), filter_ids=(), selector_id='top_k', stores=None, constraints=None)
 
 Run the pipeline in rounds, taking keep/reject decisions per round.
 
@@ -522,7 +522,7 @@ Args mirror [`lookbook.curate()`](#lookbook.curate) plus:
   set (in the order they were kept). `candidates` carries the
   same as the final round’s pre-selection candidate pool.
 
-### lookbook.get_stores(, root=None, images_store=None, manifest_store=None, runs_store=None, embeddings=None)
+### lookbook.get_stores(`*`, root=None, images_store=None, manifest_store=None, runs_store=None, embeddings=None)
 
 Build the lookbook Stores bundle.
 
@@ -558,7 +558,7 @@ Materialize a source into a list of ImageRefs.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageRef`](lookbook.base.html.md#lookbook.base.ImageRef)]
 
-### lookbook.score(ref, , metric_id, stores=None)
+### lookbook.score(ref, `*`, metric_id, stores=None)
 
 Score one image against one metric. Returns the bare value.
 
@@ -567,7 +567,7 @@ Caches into the manifest so repeated calls are free.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### lookbook.to_local_path(ref, , cache_dir=None)
+### lookbook.to_local_path(ref, `*`, cache_dir=None)
 
 Return a filesystem path where the bytes of `ref` can be read.
 

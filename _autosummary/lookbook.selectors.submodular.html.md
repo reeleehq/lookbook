@@ -7,7 +7,7 @@ numpy. It’s the right default for “best K from N” when diversity matters:
 
 > f(S) = sum over y in V of max over x in S of similarity(x, y)
 
-> > + alpha \* sum over x in S of quality(x)
+> > + alpha \* sum over x in S of quality(x)     # quality on a 0..1 scale
 
 The greedy algorithm gives a (1 - 1/e) ≈ 0.63 approximation guarantee.
 For typical curation sizes (N ≤ 1000, K ≤ 50), pure numpy is fast enough
@@ -37,10 +37,14 @@ f(S) = sum_y max_{x in S} sim(x, y)  +  weight_quality * sum_{x in S} q(x)
 
 where `sim` is cosine similarity (assumes embeddings are L2-normalized;
 if they are not, the selector normalizes them first) and `q(x)` is the
-annotation `quality_metric_id` for `x`, defaulting to 0 when absent.
+annotation `quality_metric_id` for `x`, defaulting to 0 when absent. A metric that
+goes outside 0..1 is spread over 0..1 among the candidates, so that its unit does
+not matter. The first term adds up over all candidates, and quality over the chosen
+ones: a `weight_quality` of 1 weighs the best quality like representing one more
+candidate.
 
 `weight_quality=0` gives a pure-diversity selection. `weight_quality`
-in 0.1–0.5 typically works well for “diverse but high-quality.”
+around 1 typically works well for “diverse but high-quality.”
 
 #### select(candidates, manifest, k, constraints=None)
 
