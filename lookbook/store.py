@@ -101,17 +101,16 @@ class Stores:
 def _make_embeddings_dict(root: Optional[str]) -> MutableMapping:
     """Top-level mapping of space_id -> per-space embedding store.
 
-    The default is in-memory; persistent vector indexes are deferred to a
-    later phase (Phase 2). When `root` is given we still keep the top-level
-    in memory but each space-store gets its own subdirectory of JSON files
-    holding the raw lists.
+    In memory without a `root`. With one, each space has its own folder of JSON
+    files that hold the raw lists, `<root>/embeddings/<space_id>/`, opened when the
+    space is first asked for.
     """
     if root is None:
         return {}
 
     class _LazyEmbeddingSpaces(dict):
         def __missing__(self, space_id):
-            store = JsonFiles(subdir(root, space_id))
+            store = JsonFiles(subdir(subdir(root, "embeddings"), space_id))
             self[space_id] = store
             return store
 

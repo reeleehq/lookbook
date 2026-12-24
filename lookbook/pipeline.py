@@ -16,6 +16,7 @@ in the package imports `meshed`. Whoever does make that switch: the
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -30,7 +31,7 @@ from lookbook.base import (
     Scorer,
     Selector,
 )
-from lookbook.manifest import has_annotation, put_annotation
+from lookbook.manifest import get_annotation, put_annotation
 from lookbook.report import Report, attribute_drops
 from lookbook.store import Stores, get_stores
 
@@ -41,6 +42,22 @@ from lookbook.store import Stores, get_stores
 # presence so cache lookups don't have to read the vector.
 def _embedder_metric_id(space_id: str) -> str:
     return f"emb:{space_id}"
+
+
+def _cache_key(scorer: Scorer, image_id: str, manifest: Manifest) -> str:
+    """The config hash that ``scorer``'s value for an image is stored under.
+
+    That of a derived scorer also tells which inputs (``requires``) there were, and how
+    they were made, so that its value is computed again when one of them changes.
+    """
+    own = getattr(scorer, "config_hash", "")
+    requires = getattr(scorer, "requires", ())
+    if not requires:
+        return own
+    inputs = [get_annotation(manifest, image_id, metric) for metric in requires]
+    made_as = [None if a is None else a.config_hash for a in inputs]
+    digest = hashlib.sha1(repr(made_as).encode("utf-8")).hexdigest()[:12]
+    return f"{own}+{digest}"
 
 
 # ---------------------------------------------------------------------------
@@ -165,10 +182,9 @@ class Pipeline:
             for ref in candidates:
                 # Cache hit: same (image_id, metric_id) already present.
                 # config_hash mismatches are treated as misses.
+                key = _cache_key(scorer, ref.image_id, manifest)
                 existing = manifest.get((ref.image_id, scorer.metric_id))
-                if existing is not None and existing.config_hash == getattr(
-                    scorer, "config_hash", ""
-                ):
+                if existing is not None and existing.config_hash == key:
                     continue
                 value = scorer.score(ref, manifest)
                 put_annotation(
@@ -177,7 +193,7 @@ class Pipeline:
                         image_id=ref.image_id,
                         metric_id=scorer.metric_id,
                         value=value,
-                        config_hash=getattr(scorer, "config_hash", ""),
+                        config_hash=key,
                         cost_tier=getattr(scorer, "cost_tier", 0),
                         backend=getattr(scorer, "backend", ""),
                     ),
@@ -191,10 +207,12 @@ class Pipeline:
             metric_id = _embedder_metric_id(space_id)
             cfg = getattr(emb, "config_hash", "")
             # Auto-create the per-space store on first use so callers don't
-            # have to pre-populate `stores.embeddings`.
-            if space_id not in stores.embeddings:
-                stores.embeddings[space_id] = {}
-            space_store = stores.embeddings[space_id]
+            # have to pre-populate `stores.embeddings`. (Stores on disk open the
+            # folder of the space themselves: ask before putting a dict there.)
+            try:
+                space_store = stores.embeddings[space_id]
+            except KeyError:
+                space_store = stores.embeddings[space_id] = {}
             for ref in candidates:
                 existing = manifest.get((ref.image_id, metric_id))
                 if (

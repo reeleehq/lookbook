@@ -25,7 +25,6 @@ dependencies = [
     "Pillow>=10",
     "numpy>=1.26",
     "dol",
-    "meshed",
     "config2py",
     "cw>=0.1.1,<0.2",
     "pydantic>=2.6",
@@ -56,23 +55,21 @@ docs = [
 # Phase 1+: cheap funnel — perceptual hash, OpenCV-based blur/exposure.
 funnel = [
     "opencv-python-headless>=4.9",
-    "scikit-image>=0.22",
-    "imagededup>=0.3.2",
+    "ImageHash>=4.3",
 ]
-# Phase 2+: embeddings, IQA models, submodular selection. Pulls torch.
+# Phase 2+: embeddings and cluster coverage. Pulls torch.
 embed = [
     "torch>=2.1",
-    "open-clip-torch>=2.24",
     "transformers>=4.40",
-    "pyiqa>=0.1.13",
-    "apricot-select>=0.6.1",
+    "ImageHash>=4.3",
     "scikit-learn>=1.4",
 ]
 # Phase 3+: person-LoRA-specific.
 person = [
     "insightface>=0.7.3",
     "sixdrepnet>=0.1.6",
-    "mediapipe>=0.10",
+    "ImageHash>=4.3",
+    "scikit-learn>=1.4",
 ]
 # Phase 4: HTTP surface via qh.
 http = [

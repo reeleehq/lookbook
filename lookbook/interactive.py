@@ -9,7 +9,8 @@ blurry" ones.
 :func:`curate_interactive` invites the caller into the loop. Each
 round:
 
-1. The pipeline picks the top ``present`` unseen candidates.
+1. The pipeline picks the top ``present`` undecided candidates. The duplicate
+   filters also compare them with the images decided on in earlier rounds.
 2. The caller's ``on_decision(refs, info)`` returns an
    :class:`InteractiveDecision` saying which to keep, which to
    reject, and whether to stop.
@@ -19,7 +20,8 @@ round:
    defer a decision).
 4. The loop terminates when the caller says ``stop``, when the
    confirmed-kept set reaches ``k``, when the candidate pool is
-   exhausted, or when ``max_rounds`` is reached.
+   exhausted (or the filters let none of it through), or when
+   ``max_rounds`` is reached.
 
 Two ``on_decision`` shapes are supported:
 
@@ -30,7 +32,7 @@ Two ``on_decision`` shapes are supported:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 from uuid import uuid4
@@ -40,7 +42,8 @@ from lookbook.base import ImageRef
 from lookbook.facade import resolve_plugin
 from lookbook.io import ingest as _ingest
 from lookbook.pipeline import Pipeline, RunResult
-from lookbook.store import Stores
+from lookbook.report import attribute_drops
+from lookbook.store import Stores, get_stores
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -125,13 +128,24 @@ def curate_interactive(
     if present <= 0:
         raise ValueError(f"present must be positive (got {present})")
 
-    # Resolve plugins once.
+    # One set of stores for all rounds, so that nothing is scored twice.
+    if stores is None:
+        stores = get_stores(
+            images_store={}, manifest_store={}, runs_store={}, embeddings={}
+        )
     pipeline = Pipeline(
         scorers=[resolve_plugin(registry.scorers, sp) for sp in scorer_ids],
         embedders=[resolve_plugin(registry.embedders, sp) for sp in embedder_ids],
-        filters=[resolve_plugin(registry.filters, sp, fresh=True) for sp in filter_ids],
         selector=resolve_plugin(registry.selectors, selector_id),
     )
+
+    def filters_after(decided: list[ImageRef]) -> list:
+        """New filters (some remember what they saw) that have seen ``decided``."""
+        filters = [
+            resolve_plugin(registry.filters, sp, fresh=True) for sp in filter_ids
+        ]
+        attribute_drops(decided, filters, stores.manifest)
+        return filters
 
     pool: list[ImageRef] = list(refs)
     by_id: dict[str, ImageRef] = {r.image_id: r for r in refs}
@@ -141,24 +155,26 @@ def curate_interactive(
 
     started = datetime.now(timezone.utc)
     last_result: RunResult | None = None
+    n_rounds = 0
 
     for round_idx in range(max_rounds):
         if len(confirmed) >= k:
             break
-        eligible = [
-            r
-            for r in pool
-            if r.image_id not in confirmed_ids and r.image_id not in rejected_ids
-        ]
+        decided_ids = confirmed_ids | rejected_ids
+        eligible = [r for r in pool if r.image_id not in decided_ids]
         if not eligible:
             break
         # Re-run the pipeline on the eligible pool to get this round's top.
+        pipeline.filters = filters_after([r for r in pool if r.image_id in decided_ids])
         last_result = pipeline.run(
             eligible,
             k=min(present, len(eligible)),
             stores=stores,
             constraints=constraints,
         )
+        if not last_result.kept:
+            break
+        n_rounds += 1
         info = {
             "round": round_idx,
             "n_kept_so_far": len(confirmed),
@@ -196,7 +212,7 @@ def curate_interactive(
         finished_at=finished,
         report={
             "interactive": True,
-            "rounds": (round_idx + 1) if last_result is not None else 0,
+            "rounds": n_rounds,
             "n_rejected": len(rejected_ids),
         },
     )

@@ -15,9 +15,9 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any, Optional
 
-from lookbook.base import ImageRef
+from lookbook.base import ImageRef, Manifest
 from lookbook.io import ingest
-from lookbook.manifest import value_of
+from lookbook.manifest import has_annotation, value_of
 from lookbook.pipeline import Pipeline, RunResult
 from lookbook.refs import PathImageRef
 from lookbook.store import Stores, get_stores
@@ -86,6 +86,7 @@ def score(
 ) -> Any:
     """Score one image against one metric. Returns the bare value.
 
+    A derived metric (such as ``face_quality``) has the metrics it reads scored first.
     Caches into the manifest so repeated calls are free.
     """
     if isinstance(ref, str):
@@ -97,10 +98,44 @@ def score(
             runs_store={},
             embeddings={},
         )
-    s = registry.scorers.get(metric_id)
-    pipeline = Pipeline(scorers=[s], selector=registry.selectors.get("top_k"))
+    scorer = registry.scorers.get(metric_id)
+    pipeline = Pipeline(
+        scorers=_with_required(scorer, ref, stores.manifest),
+        selector=registry.selectors.get("top_k"),
+    )
     pipeline.run([ref], k=1, stores=stores)
-    return value_of(stores.manifest, ref.image_id, metric_id)
+    # (the name of a scorer may differ from that of its metric: insightface, face_box)
+    return value_of(stores.manifest, ref.image_id, scorer.metric_id)
+
+
+def _with_required(scorer, ref: ImageRef, manifest: Manifest) -> list:
+    """``scorer`` and the scorers of the metrics it reads, and of those they read.
+
+    A metric without a scorer of its name (``face_box``) is taken from the manifest when
+    it is there, else from the first scorer that writes it and is not a mock.
+    """
+    scorers = {scorer.metric_id: scorer}
+
+    def scorer_of(metric_id):
+        if metric_id in registry.scorers:
+            return registry.scorers.get(metric_id)
+        if has_annotation(manifest, ref.image_id, metric_id):
+            return None
+        for name in registry.scorers:
+            candidate = registry.scorers.get(name)
+            if candidate.metric_id == metric_id and "mock" not in name:
+                return candidate
+        return None
+
+    def add_inputs(s):
+        for metric_id in getattr(s, "requires", ()):
+            found = None if metric_id in scorers else scorer_of(metric_id)
+            if found is not None:
+                scorers[metric_id] = found
+                add_inputs(found)
+
+    add_inputs(scorer)
+    return list(scorers.values())
 
 
 def curate_for_character(

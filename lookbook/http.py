@@ -15,14 +15,14 @@ from typing import Any, Mapping, Optional, Sequence
 
 from lookbook import (
     PathImageRef,
-    Pipeline,
     curate as _curate,
     get_stores,
     registry,
+    score as _score,
 )
 from lookbook import profiles as _profiles
 from lookbook.io.ingest import ingest_to_store
-from lookbook.manifest import iter_annotations_for, value_of
+from lookbook.manifest import iter_annotations_for
 
 
 # ---------------------------------------------------------------------------
@@ -136,10 +136,7 @@ def score_image(*, source_path: str = "", image_id: str = "", metric_id: str) ->
     """
     stores = _get_stores()
     ref = _ref_from_request(stores, source_path=source_path, image_id=image_id)
-    scorer = registry.scorers.get(metric_id)
-    pipeline = Pipeline(scorers=[scorer], selector=registry.selectors.get("top_k"))
-    pipeline.run([ref], k=1, stores=stores)
-    v = value_of(stores.manifest, ref.image_id, metric_id)
+    v = _score(ref, metric_id=metric_id, stores=stores)
     return {"image_id": ref.image_id, "metric_id": metric_id, "value": v}
 
 
