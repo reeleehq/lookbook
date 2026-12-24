@@ -144,7 +144,8 @@ def curate_interactive(
         filters = [
             resolve_plugin(registry.filters, sp, fresh=True) for sp in filter_ids
         ]
-        attribute_drops(decided, filters, stores.manifest)
+        for one in filters:  # each sees them all, whatever the others drop
+            attribute_drops(decided, [one], stores.manifest)
         return filters
 
     pool: list[ImageRef] = list(refs)

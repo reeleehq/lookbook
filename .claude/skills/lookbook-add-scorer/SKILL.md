@@ -158,7 +158,7 @@ try:
 except ImportError as e:
     raise ImportError(
         "musiq scorer requires pyiqa. "
-        "`pip install lookbook[embed]` or `pip install pyiqa`."
+        "`pip install pyiqa`."
     ) from e
 ```
 

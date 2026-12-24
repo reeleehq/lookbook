@@ -22,6 +22,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Mapping, Optional, Sequence
 
+import numpy as np
+
 from lookbook.base import (
     Annotation,
     Embedder,
@@ -58,6 +60,20 @@ def _cache_key(scorer: Scorer, image_id: str, manifest: Manifest) -> str:
     made_as = [None if a is None else a.config_hash for a in inputs]
     digest = hashlib.sha1(repr(made_as).encode("utf-8")).hexdigest()[:12]
     return f"{own}+{digest}"
+
+
+def _was_derived_last(scorer: Scorer, existing: Annotation, manifest: Manifest) -> bool:
+    """Whether ``existing`` was made by ``scorer`` after all its inputs were there.
+
+    For the values of older manifests, whose hash does not tell of the inputs.
+    """
+    if existing.config_hash != getattr(scorer, "config_hash", ""):
+        return False
+    inputs = [
+        get_annotation(manifest, existing.image_id, metric)
+        for metric in getattr(scorer, "requires", ())
+    ]
+    return all(a is not None and a.timestamp <= existing.timestamp for a in inputs)
 
 
 # ---------------------------------------------------------------------------
@@ -184,7 +200,10 @@ class Pipeline:
                 # config_hash mismatches are treated as misses.
                 key = _cache_key(scorer, ref.image_id, manifest)
                 existing = manifest.get((ref.image_id, scorer.metric_id))
-                if existing is not None and existing.config_hash == key:
+                if existing is not None and (
+                    existing.config_hash == key
+                    or _was_derived_last(scorer, existing, manifest)
+                ):
                     continue
                 value = scorer.score(ref, manifest)
                 put_annotation(
@@ -212,7 +231,8 @@ class Pipeline:
             try:
                 space_store = stores.embeddings[space_id]
             except KeyError:
-                space_store = stores.embeddings[space_id] = {}
+                stores.embeddings[space_id] = {}
+                space_store = stores.embeddings[space_id]  # it may keep a copy
             for ref in candidates:
                 existing = manifest.get((ref.image_id, metric_id))
                 if (
@@ -224,7 +244,7 @@ class Pipeline:
                 vec = emb.embed(ref)
                 # Store as plain list so the default JSON codec works.
                 space_store[ref.image_id] = (
-                    vec.tolist() if hasattr(vec, "tolist") else list(vec)
+                    vec.tolist() if hasattr(vec, "tolist") else np.asarray(vec).tolist()
                 )
                 put_annotation(
                     manifest,
@@ -244,8 +264,6 @@ class Pipeline:
         sel_constraints = dict(constraints or {})
         sel_space = getattr(self.selector, "embedding_space", None)
         if sel_space and sel_space in stores.embeddings:
-            import numpy as np  # local: numpy is a core dep but optional here
-
             space_store = stores.embeddings[sel_space]
             sel_constraints["embeddings"] = {
                 r.image_id: np.asarray(space_store[r.image_id], dtype=np.float32)

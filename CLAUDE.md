@@ -82,7 +82,8 @@ Four commitments hold this together:
    is the *submodule* that holds scorer implementations.)
 3. **`config_hash` is the cache key.** A scorer is skipped when the manifest
    already holds `(image_id, metric_id)` with a matching `config_hash`. Any
-   knob that changes the output must be in the hash.
+   knob that changes the output must be in the hash. For a derived scorer the
+   pipeline adds a digest of the hashes of its inputs (`requires`).
 4. **No `import torch` above the backend layer.** Heavy deps are lazy-imported
    inside scorer/embedder methods, never at module top, and raise an
    `ImportError` naming the right extra.

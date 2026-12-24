@@ -1,5 +1,8 @@
 """Interactive rounds, what is kept on disk between runs, and derived scores."""
 
+from dataclasses import replace
+from datetime import datetime, timezone
+
 import numpy as np
 import pytest
 from PIL import Image
@@ -14,7 +17,6 @@ from lookbook import (
     registry,
     score,
 )
-from lookbook.scorers.person import MockFaceDetect
 
 
 @pytest.fixture
@@ -42,6 +44,11 @@ class _Named:
 
     def bytes(self):
         return self._ref.bytes()
+
+
+def _in_memory(**stores):
+    empty = {"images_store": {}, "manifest_store": {}, "runs_store": {}}
+    return get_stores(**{**empty, "embeddings": {}, **stores})
 
 
 def _ids(refs):
@@ -141,9 +148,7 @@ def test_embeddings_are_there_for_the_next_run(photos, tmp_path, monkeypatch):
 def test_a_derived_score_has_its_inputs(photos):
     ref = photos[0]
     everything = ("blur", "exposure", "resolution", "technical_quality")
-    stores = get_stores(
-        images_store={}, manifest_store={}, runs_store={}, embeddings={}
-    )
+    stores = _in_memory()
     curate([ref], k=1, scorer_ids=everything, stores=stores)
     expected = stores.manifest[(ref.image_id, "technical_quality")].value
     assert score(ref, metric_id="technical_quality") == expected
@@ -157,9 +162,7 @@ def test_an_input_that_is_there_is_used_and_no_mock_is_made_up(photos, monkeypat
     real = registry.scorers.get("insightface")
     called = []
     monkeypatch.setattr(type(real), "score", lambda self, ref, m: called.append(1))
-    stores = get_stores(
-        images_store={}, manifest_store={}, runs_store={}, embeddings={}
-    )
+    stores = _in_memory()
     score(photos[0], metric_id="mock_face", stores=stores)
     assert score(photos[0], metric_id="face_area", stores=stores)["fraction"] > 0.3
     assert not called
@@ -168,9 +171,7 @@ def test_an_input_that_is_there_is_used_and_no_mock_is_made_up(photos, monkeypat
 
 
 def test_a_derived_score_follows_its_inputs(photos):
-    stores = get_stores(
-        images_store={}, manifest_store={}, runs_store={}, embeddings={}
-    )
+    stores = _in_memory()
     ref = photos[0]
     key = (ref.image_id, "face_area")
 
@@ -184,7 +185,76 @@ def test_a_derived_score_follows_its_inputs(photos):
     assert first.value["size_bin"] != "no_face"
     assert run(("mock_face", {"simulate_no_face": True})).value["size_bin"] == "no_face"
     assert stores.manifest[(ref.image_id, "face_quality")].value == 0.0
-    assert MockFaceDetect().config_hash != first.config_hash
+
+
+def test_a_derived_score_of_an_older_manifest_is_kept(photos):
+    ref = photos[0]
+    stores = _in_memory()
+    faces = ("resolution", "mock_face", "face_area")
+    curate([ref], k=1, scorer_ids=faces, stores=stores)
+    key = (ref.image_id, "face_area")
+    bare = registry.scorers.get("face_area").config_hash
+    old = stores.manifest[key] = replace(stores.manifest[key], config_hash=bare)
+    curate([ref], k=1, scorer_ids=faces, stores=stores)
+    assert stores.manifest[key] is old
+    box = (ref.image_id, "face_box")  # detected again since
+    stores.manifest[box] = replace(
+        stores.manifest[box], timestamp=datetime.now(timezone.utc)
+    )
+    curate([ref], k=1, scorer_ids=faces, stores=stores)
+    assert stores.manifest[key] is not old
+
+
+def test_an_input_put_by_hand_or_made_otherwise_is_used(photos):
+    ref = photos[0]
+    stores = _in_memory()
+    curate(
+        [ref], k=1, scorer_ids=(("blur", {"max_side": 16}), "exposure"), stores=stores
+    )
+    key = (ref.image_id, "blur")
+    by_hand = stores.manifest[key] = replace(stores.manifest[key], value=0.0)
+    blurred = score(ref, metric_id="technical_quality", stores=stores)
+    assert stores.manifest[key] is by_hand
+    assert blurred < score(ref, metric_id="technical_quality")
+
+
+def test_the_inputs_of_the_inputs_are_made_too(photos, monkeypatch):
+    box = registry.scorers.get("mock_face").score(photos[0], {})
+    real = type(registry.scorers.get("insightface"))
+    monkeypatch.setattr(real, "score", lambda self, ref, manifest: box)
+    stores = _in_memory()
+    assert score(photos[0], metric_id="face_quality", stores=stores) > 0
+    assert (photos[0].image_id, "face_area") in stores.manifest
+
+
+def test_a_mock_is_given_mocks(photos):
+    assert score(photos[0], metric_id="mock_head_pose") is not None
+
+
+def test_spaces_that_keep_a_copy(photos):
+    class Copying(dict):
+        def __setitem__(self, space_id, space):
+            super().__setitem__(space_id, dict(space))
+
+    stores = _in_memory(embeddings=Copying())
+    result = curate(
+        photos,
+        k=2,
+        embedder_ids=("mock",),
+        selector_id=("facility_location", {"embedding_space": "mock"}),
+        stores=stores,
+    )
+    assert len(result.kept) == 2 and len(stores.embeddings["mock"]) == len(photos)
+
+
+def test_each_space_has_a_folder_and_ids_may_be_paths(photos, tmp_path, monkeypatch):
+    stores = get_stores(root=str(tmp_path), manifest_store={})
+    mock = type(registry.embedders.get("mock"))
+    monkeypatch.setattr(mock, "embed", lambda self, ref: [np.float32(1), np.float32(2)])
+    curate([_Named(photos[0], "shots/0")], k=1, embedder_ids=("mock",), stores=stores)
+    assert len(list((tmp_path / "embeddings" / "mock").iterdir())) == 1
+    again = get_stores(root=str(tmp_path)).embeddings["mock"]
+    assert dict(again.items()) == {"shots/0": [1.0, 2.0]}
 
 
 def test_http_gives_and_keeps_the_same_score(photos, tmp_path):
@@ -196,5 +266,7 @@ def test_http_gives_and_keeps_the_same_score(photos, tmp_path):
         assert answer["value"] == score(photos[0], metric_id="technical_quality")
         face = http.score_image(source_path=path, metric_id="mock_face")
         assert (face["metric_id"], face["value"]["n_faces"]) == ("mock_face", 1)
+        kept = stores.manifest[(photos[0].image_id, "technical_quality")]
+        assert kept.value == answer["value"]
     finally:
         http.reset_stores(None)

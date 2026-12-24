@@ -64,7 +64,7 @@ embed = [
     "ImageHash>=4.3",
     "scikit-learn>=1.4",
 ]
-# Phase 3+: person-LoRA-specific.
+# Phase 3+: person-LoRA-specific. (cv2 comes with insightface.)
 person = [
     "insightface>=0.7.3",
     "sixdrepnet>=0.1.6",

@@ -111,19 +111,29 @@ def score(
 def _with_required(scorer, ref: ImageRef, manifest: Manifest) -> list:
     """``scorer`` and the scorers of the metrics it reads, and of those they read.
 
-    A metric without a scorer of its name (``face_box``) is taken from the manifest when
-    it is there, else from the first scorer that writes it and is not a mock.
+    A metric that is in the manifest is used as it is, unless it is itself derived: then
+    the pipeline sees whether its inputs changed. A metric without a scorer of its name
+    (``face_box``) comes from the scorer that writes it and was registered last. Only a
+    mock is given the output of mocks.
     """
     scorers = {scorer.metric_id: scorer}
 
+    def is_mock(s):
+        return "mock" in type(s).__name__.lower()
+
     def scorer_of(metric_id):
+        found = None
         if metric_id in registry.scorers:
-            return registry.scorers.get(metric_id)
+            found = registry.scorers.get(metric_id)
         if has_annotation(manifest, ref.image_id, metric_id):
-            return None
-        for name in registry.scorers:
+            return found if getattr(found, "requires", ()) else None
+        if found is not None:
+            return found
+        for name in reversed(list(registry.scorers)):
             candidate = registry.scorers.get(name)
-            if candidate.metric_id == metric_id and "mock" not in name:
+            if candidate.metric_id == metric_id and is_mock(candidate) == is_mock(
+                scorer
+            ):
                 return candidate
         return None
 

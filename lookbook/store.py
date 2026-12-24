@@ -17,6 +17,7 @@ from collections.abc import MutableMapping
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping, Optional
+from urllib.parse import quote, unquote
 
 from dol import Files, JsonFiles, wrap_kvs
 
@@ -103,14 +104,18 @@ def _make_embeddings_dict(root: Optional[str]) -> MutableMapping:
 
     In memory without a `root`. With one, each space has its own folder of JSON
     files that hold the raw lists, `<root>/embeddings/<space_id>/`, opened when the
-    space is first asked for.
+    space is first asked for. An image id may hold any character.
     """
     if root is None:
         return {}
 
     class _LazyEmbeddingSpaces(dict):
         def __missing__(self, space_id):
-            store = JsonFiles(subdir(subdir(root, "embeddings"), space_id))
+            store = wrap_kvs(
+                JsonFiles(subdir(subdir(root, "embeddings"), space_id)),
+                key_encoder=lambda image_id: quote(image_id, safe=""),
+                key_decoder=unquote,
+            )
             self[space_id] = store
             return store
 
