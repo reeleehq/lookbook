@@ -32,7 +32,7 @@ RECIPES = {
             "no_exact_duplicate",
             "no_near_duplicate",
         ],
-        "selector": "top_k",
+        "selector": ["top_k", {"metric_id": "blur"}],
         "diagnose_clusters": 0,
     },
     "funnel_relaxed": {
@@ -46,13 +46,20 @@ RECIPES = {
             "no_exact_duplicate",
             ["no_near_duplicate", {"max_distance": 8}],
         ],
-        "selector": "top_k",
+        "selector": ["top_k", {"metric_id": "blur"}],
         "diagnose_clusters": 0,
     },
     "diverse": {
         # Phase 2: cheap funnel + DINOv2 embeddings + facility-location.
         # Pulls torch + transformers; downloads ~350MB on first use.
-        "scorers": ["resolution", "file_hash", "phash", "blur", "exposure"],
+        "scorers": [
+            "resolution",
+            "file_hash",
+            "phash",
+            "blur",
+            "exposure",
+            "technical_quality",
+        ],
         "embedders": ["dinov2"],
         "filters": [
             "min_resolution",
@@ -65,8 +72,10 @@ RECIPES = {
             "facility_location",
             {
                 "embedding_space": "dinov2_base",
-                "quality_metric_id": "blur",
-                "weight_quality": 0.05,
+                "quality_metric_id": "technical_quality",
+                # Variety adds up over the pool: 1.0 weighs the quality of an image
+                # like standing for one more image of it.
+                "weight_quality": 1.0,
                 "weight_diversity": 1.0,
             },
         ],
@@ -75,7 +84,14 @@ RECIPES = {
     "diverse_clip": {
         # Same as `diverse` but uses CLIP (semantic similarity) instead of
         # DINOv2 (visual similarity). ~150MB download on first use.
-        "scorers": ["resolution", "file_hash", "phash", "blur", "exposure"],
+        "scorers": [
+            "resolution",
+            "file_hash",
+            "phash",
+            "blur",
+            "exposure",
+            "technical_quality",
+        ],
         "embedders": ["clip"],
         "filters": [
             "min_resolution",
@@ -88,8 +104,10 @@ RECIPES = {
             "facility_location",
             {
                 "embedding_space": "clip_vit_b32",
-                "quality_metric_id": "blur",
-                "weight_quality": 0.05,
+                "quality_metric_id": "technical_quality",
+                # Variety adds up over the pool: 1.0 weighs the quality of an image
+                # like standing for one more image of it.
+                "weight_quality": 1.0,
                 "weight_diversity": 1.0,
             },
         ],

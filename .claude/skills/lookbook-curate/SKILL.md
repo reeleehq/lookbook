@@ -135,7 +135,7 @@ result = curate(
     k=20,
     scorer_ids=("resolution", "blur", "phash"),
     filter_ids=("min_resolution", "no_exact_duplicate"),
-    selector_id="top_k",
+    selector_id=("top_k", {"metric_id": "blur"}),
 )
 ```
 
