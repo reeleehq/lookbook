@@ -158,7 +158,7 @@ try:
 except ImportError as e:
     raise ImportError(
         "musiq scorer requires pyiqa. "
-        "`pip install lookbook[embed]` or `pip install pyiqa`."
+        "`pip install pyiqa`."
     ) from e
 ```
 
@@ -290,7 +290,9 @@ real reference.
 
 Three things invalidate a cached annotation:
 
-1. **`config_hash` mismatch**: scorer was reconfigured.
+1. **`config_hash` mismatch**: scorer was reconfigured. For a derived scorer the
+   pipeline adds a digest of its inputs' hashes (the metrics in `requires`), so it
+   is also computed again when one of them is added or made another way.
 2. **Manual deletion**: pop the key from the manifest.
 3. **Replacement**: write a new `Annotation` to the same key.
 

@@ -17,6 +17,7 @@ from collections.abc import MutableMapping
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping, Optional
+from urllib.parse import quote, unquote
 
 from dol import Files, JsonFiles, wrap_kvs
 
@@ -98,20 +99,36 @@ class Stores:
     root: Optional[str] = None  # filesystem root, when applicable
 
 
+def _file_name(image_id: str) -> str:
+    """``image_id`` with what a file name may not have percent-encoded.
+
+    >>> _file_name("été/n° 1.a"), _file_name("..")
+    ('été%2Fn%C2%B0 1.a', '%2E%2E')
+    """
+    rest = image_id.lstrip(".")  # (a file whose name starts with a dot is hidden)
+    return "%2E" * (len(image_id) - len(rest)) + "".join(
+        c if c.isalnum() or c in "-_. " else quote(c, safe="") for c in rest
+    )
+
+
 def _make_embeddings_dict(root: Optional[str]) -> MutableMapping:
     """Top-level mapping of space_id -> per-space embedding store.
 
-    The default is in-memory; persistent vector indexes are deferred to a
-    later phase (Phase 2). When `root` is given we still keep the top-level
-    in memory but each space-store gets its own subdirectory of JSON files
-    holding the raw lists.
+    In memory without a `root`. With one, each space has its own folder of JSON
+    files that hold the raw lists, `<root>/embeddings/<space_id>/`, opened when the
+    space is first asked for. An image id may hold any character: those that a file
+    name may not have are percent-encoded.
     """
     if root is None:
         return {}
 
     class _LazyEmbeddingSpaces(dict):
         def __missing__(self, space_id):
-            store = JsonFiles(subdir(root, space_id))
+            store = wrap_kvs(
+                JsonFiles(subdir(subdir(root, "embeddings"), space_id)),
+                key_encoder=_file_name,
+                key_decoder=unquote,
+            )
             self[space_id] = store
             return store
 

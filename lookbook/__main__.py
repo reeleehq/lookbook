@@ -184,8 +184,10 @@ def curate(
         location selection. Downloads model weights on first use.
       - `diverse_mock`: same shape as `diverse`, no-download (tests / sanity).
 
-    Prints a JSON record of the run to stdout. The manifest persists to
-    the user's app data folder unless `--in-memory` is passed.
+    Prints a JSON record of the run to stdout. The manifest and
+    the embeddings (of faces too, in the person recipes) persist to the
+    user's app data folder unless `--in-memory` is passed. An image that is
+    changed under the same path keeps what was stored for it.
     """
     spec = _resolve_recipe(recipe)
     scorers = list(scorer) if scorer else list(spec["scorers"])

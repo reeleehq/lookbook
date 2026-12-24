@@ -196,7 +196,9 @@ changes to the codec.
 When a scorer runs against an image, the orchestrator first checks the
 manifest for `(image_id, metric_id)`. If found AND `existing.config_hash ==
 scorer.config_hash`, it skips the scorer. Changing a threshold, model, or
-parameter must change the `config_hash` to invalidate.
+parameter must change the `config_hash` to invalidate. The value of a derived
+scorer is stored under its hash plus a digest of the hashes of its inputs
+(`requires`), so it is computed again when one of them changes.
 
 The standard pattern is `config_hash = sha1(repr(sorted(config.items())))[:12]`
 exposed as a `@property` on the scorer. See `scorers/technical.py:RandomScore`
@@ -256,7 +258,7 @@ Everything goes through `lookbook._paths`, which wraps `config2py`. On POSIX —
 macOS included, it does *not* use `~/Library/Application Support` — the XDG
 convention applies, and the `$XDG_*_HOME` env vars override it:
 - `default_data_root()` → `~/.local/share/lookbook`.
-- `default_cache_root()` → `~/.cache/lookbook`, for regeneratable model weights / embeddings.
+- `default_cache_root()` → `~/.cache/lookbook`, for regeneratable model weights. (Embeddings are kept with the manifest, under the data root.)
 - `default_config_root()` → `~/.config/lookbook`, for user-edited recipes/profiles.
 
 On Windows the same three funnel into `%LOCALAPPDATA%` / `%APPDATA%` instead;

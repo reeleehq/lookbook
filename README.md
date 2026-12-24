@@ -5,10 +5,10 @@ Distill raw image pools into optimized, high-diversity reference sets for traini
 ## Install
 
 ```bash
-pip install lookbook                  # core: Pillow, numpy, dol, meshed, config2py
-pip install lookbook[funnel]          # + cv2 / imagededup for the cheap funnel
-pip install lookbook[embed]           # + torch, CLIP, DINOv2, pyiqa, apricot
-pip install lookbook[person]          # + InsightFace, head pose, mediapipe
+pip install lookbook                  # core: Pillow, numpy, dol, config2py
+pip install lookbook[funnel]          # + cv2 / ImageHash for the cheap funnel
+pip install lookbook[embed]           # + torch, CLIP, DINOv2 (and ImageHash)
+pip install lookbook[person]          # + InsightFace, head pose (and ImageHash)
 pip install lookbook[http]            # + FastAPI / qh server
 pip install lookbook[mcp]             # + fastmcp (Anthropic MCP server)
 ```

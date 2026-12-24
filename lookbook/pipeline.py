@@ -16,10 +16,13 @@ in the package imports `meshed`. Whoever does make that switch: the
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Mapping, Optional, Sequence
+
+import numpy as np
 
 from lookbook.base import (
     Annotation,
@@ -30,7 +33,7 @@ from lookbook.base import (
     Scorer,
     Selector,
 )
-from lookbook.manifest import has_annotation, put_annotation
+from lookbook.manifest import get_annotation, put_annotation
 from lookbook.report import Report, attribute_drops
 from lookbook.store import Stores, get_stores
 
@@ -41,6 +44,40 @@ from lookbook.store import Stores, get_stores
 # presence so cache lookups don't have to read the vector.
 def _embedder_metric_id(space_id: str) -> str:
     return f"emb:{space_id}"
+
+
+def _cache_key(scorer: Scorer, image_id: str, manifest: Manifest) -> str:
+    """The config hash that ``scorer``'s value for an image is stored under.
+
+    That of a derived scorer also tells which inputs (``requires``) there were, and how
+    they were made, so that its value is computed again when one of them changes.
+    """
+    own = getattr(scorer, "config_hash", "")
+    requires = getattr(scorer, "requires", ())
+    if not requires:
+        return own
+    inputs = [get_annotation(manifest, image_id, metric) for metric in requires]
+    made_as = [None if a is None else a.config_hash for a in inputs]
+    digest = hashlib.sha1(repr(made_as).encode("utf-8")).hexdigest()[:12]
+    return f"{own}+{digest}"
+
+
+def _was_derived_last(scorer: Scorer, existing: Annotation, manifest: Manifest) -> bool:
+    """Whether ``existing`` was made by ``scorer`` after all its inputs were there.
+
+    For the values of older manifests, whose hash does not tell of the inputs.
+    """
+    if existing.config_hash != getattr(scorer, "config_hash", ""):
+        return False
+    inputs = [
+        get_annotation(manifest, existing.image_id, metric)
+        for metric in getattr(scorer, "requires", ())
+    ]
+    # (`astimezone`, as a timestamp put by hand may have no time zone)
+    made = existing.timestamp.astimezone(timezone.utc)
+    return all(
+        a is not None and a.timestamp.astimezone(timezone.utc) <= made for a in inputs
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -165,9 +202,11 @@ class Pipeline:
             for ref in candidates:
                 # Cache hit: same (image_id, metric_id) already present.
                 # config_hash mismatches are treated as misses.
+                key = _cache_key(scorer, ref.image_id, manifest)
                 existing = manifest.get((ref.image_id, scorer.metric_id))
-                if existing is not None and existing.config_hash == getattr(
-                    scorer, "config_hash", ""
+                if existing is not None and (
+                    existing.config_hash == key
+                    or _was_derived_last(scorer, existing, manifest)
                 ):
                     continue
                 value = scorer.score(ref, manifest)
@@ -177,7 +216,7 @@ class Pipeline:
                         image_id=ref.image_id,
                         metric_id=scorer.metric_id,
                         value=value,
-                        config_hash=getattr(scorer, "config_hash", ""),
+                        config_hash=key,
                         cost_tier=getattr(scorer, "cost_tier", 0),
                         backend=getattr(scorer, "backend", ""),
                     ),
@@ -191,10 +230,13 @@ class Pipeline:
             metric_id = _embedder_metric_id(space_id)
             cfg = getattr(emb, "config_hash", "")
             # Auto-create the per-space store on first use so callers don't
-            # have to pre-populate `stores.embeddings`.
-            if space_id not in stores.embeddings:
+            # have to pre-populate `stores.embeddings`. (Stores on disk open the
+            # folder of the space themselves: ask before putting a dict there.)
+            try:
+                space_store = stores.embeddings[space_id]
+            except KeyError:
                 stores.embeddings[space_id] = {}
-            space_store = stores.embeddings[space_id]
+                space_store = stores.embeddings[space_id]  # it may keep a copy
             for ref in candidates:
                 existing = manifest.get((ref.image_id, metric_id))
                 if (
@@ -206,7 +248,9 @@ class Pipeline:
                 vec = emb.embed(ref)
                 # Store as plain list so the default JSON codec works.
                 space_store[ref.image_id] = (
-                    vec.tolist() if hasattr(vec, "tolist") else list(vec)
+                    vec.tolist()
+                    if hasattr(vec, "tolist")
+                    else np.asarray(list(vec)).tolist()
                 )
                 put_annotation(
                     manifest,
@@ -225,15 +269,20 @@ class Pipeline:
         # Pre-fetch embeddings for the selector when it asks for a space.
         sel_constraints = dict(constraints or {})
         sel_space = getattr(self.selector, "embedding_space", None)
-        if sel_space and sel_space in stores.embeddings:
-            import numpy as np  # local: numpy is a core dep but optional here
-
-            space_store = stores.embeddings[sel_space]
-            sel_constraints["embeddings"] = {
-                r.image_id: np.asarray(space_store[r.image_id], dtype=np.float32)
-                for r in survivors
-                if r.image_id in space_store
-            }
+        try:  # (a space on disk that was not opened yet is not "in" the mapping)
+            space_store = stores.embeddings[sel_space] if sel_space else {}
+        except KeyError:
+            space_store = {}
+        stored = {
+            r.image_id: np.asarray(space_store[r.image_id], dtype=np.float32)
+            for r in survivors
+            if r.image_id in space_store
+        }
+        if stored:
+            given = {}
+            if sel_space not in {emb.space_id for emb in self.embedders}:
+                given = sel_constraints.get("embeddings") or {}  # the caller's own win
+            sel_constraints["embeddings"] = {**stored, **given}
 
         kept = self.selector.select(
             survivors, manifest, k=k, constraints=sel_constraints

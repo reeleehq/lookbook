@@ -34,7 +34,7 @@ def default_data_root() -> str:
 
 
 def default_cache_root() -> str:
-    """Default root for regeneratable artifacts (model weights, embeddings)."""
+    """Default root for regeneratable artifacts (model weights)."""
     return app_folder("cache")
 
 

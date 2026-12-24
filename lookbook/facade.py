@@ -15,9 +15,9 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any, Optional
 
-from lookbook.base import ImageRef
+from lookbook.base import ImageRef, Manifest
 from lookbook.io import ingest
-from lookbook.manifest import value_of
+from lookbook.manifest import get_annotation, value_of
 from lookbook.pipeline import Pipeline, RunResult
 from lookbook.refs import PathImageRef
 from lookbook.store import Stores, get_stores
@@ -86,6 +86,7 @@ def score(
 ) -> Any:
     """Score one image against one metric. Returns the bare value.
 
+    A derived metric (such as ``face_quality``) has the metrics it reads scored first.
     Caches into the manifest so repeated calls are free.
     """
     if isinstance(ref, str):
@@ -97,10 +98,63 @@ def score(
             runs_store={},
             embeddings={},
         )
-    s = registry.scorers.get(metric_id)
-    pipeline = Pipeline(scorers=[s], selector=registry.selectors.get("top_k"))
+    scorer = registry.scorers.get(metric_id)
+    pipeline = Pipeline(
+        scorers=_with_required(scorer, ref, stores.manifest),
+        selector=registry.selectors.get("top_k"),
+    )
     pipeline.run([ref], k=1, stores=stores)
-    return value_of(stores.manifest, ref.image_id, metric_id)
+    # (the name of a scorer may differ from that of its metric: insightface, face_box)
+    return value_of(stores.manifest, ref.image_id, scorer.metric_id)
+
+
+def _with_required(scorer, ref: ImageRef, manifest: Manifest) -> list:
+    """``scorer`` and the scorers of the metrics it reads, and of those they read.
+
+    A metric that is in the manifest is used as it is, however it was made. Only when the
+    registered scorer derived it from others does that one run again: the pipeline sees
+    whether its inputs changed. A metric without a scorer of its name (``face_box``)
+    comes from the scorer that writes it and was registered last. A mock is given the
+    output of mocks where there is one, and nothing else is.
+    """
+    scorers = {scorer.metric_id: scorer}
+
+    def is_mock(s):
+        return "mock" in type(s).__name__.lower()
+
+    def writers_of(metric_id):
+        if metric_id in registry.scorers:
+            yield registry.scorers.get(metric_id)
+        for name in reversed(list(registry.scorers)):
+            candidate = registry.scorers.get(name)
+            if candidate.metric_id == metric_id:
+                yield candidate
+
+    def scorer_of(metric_id):
+        there = get_annotation(manifest, ref.image_id, metric_id)
+        if there is not None:
+            for writer in writers_of(metric_id):
+                own = getattr(writer, "config_hash", "")
+                derived = getattr(writer, "requires", ())
+                if derived and (there.config_hash + "+").startswith(own + "+"):
+                    return writer
+            return None
+        writers = [
+            w for w in writers_of(metric_id) if is_mock(scorer) or not is_mock(w)
+        ]
+        if is_mock(scorer):
+            writers.sort(key=is_mock, reverse=True)
+        return writers[0] if writers else None
+
+    def add_inputs(s):
+        for metric_id in getattr(s, "requires", ()):
+            found = None if metric_id in scorers else scorer_of(metric_id)
+            if found is not None:
+                scorers[metric_id] = found
+                add_inputs(found)
+
+    add_inputs(scorer)
+    return list(scorers.values())
 
 
 def curate_for_character(
