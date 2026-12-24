@@ -1,7 +1,7 @@
 """Interactive rounds, what is kept on disk between runs, and derived scores."""
 
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pytest
@@ -199,9 +199,8 @@ def test_a_derived_score_of_an_older_manifest_is_kept(photos):
     curate([ref], k=1, scorer_ids=faces, stores=stores)
     assert stores.manifest[key] is old
     box = (ref.image_id, "face_box")  # detected again since
-    stores.manifest[box] = replace(
-        stores.manifest[box], timestamp=datetime.now(timezone.utc)
-    )
+    later = old.timestamp + timedelta(minutes=1)
+    stores.manifest[box] = replace(stores.manifest[box], timestamp=later)
     curate([ref], k=1, scorer_ids=faces, stores=stores)
     assert stores.manifest[key] is not old
 
@@ -259,9 +258,16 @@ def test_a_derived_score_without_its_inputs_is_not_kept(photos):
     ref = photos[0]
     stores = _in_memory()
     curate([ref], k=1, scorer_ids=("resolution", "mock_face"), stores=stores)
-    own = registry.scorers.get("face_quality")
-    old = Annotation(ref.image_id, "face_quality", 0.0, config_hash=own.config_hash)
-    stores.manifest[(ref.image_id, "face_quality")] = old
+    hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
+    for key, annotation in list(stores.manifest.items()):
+        stores.manifest[key] = replace(annotation, timestamp=hour_ago)
+    stores.manifest[(ref.image_id, "face_quality")] = Annotation(
+        ref.image_id,
+        "face_quality",
+        0.0,
+        config_hash=registry.scorers.get("face_quality").config_hash,
+        timestamp=hour_ago + timedelta(minutes=1),
+    )
     assert score(ref, metric_id="face_quality", stores=stores) > 0
 
 
