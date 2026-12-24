@@ -73,7 +73,11 @@ def _was_derived_last(scorer: Scorer, existing: Annotation, manifest: Manifest) 
         get_annotation(manifest, existing.image_id, metric)
         for metric in getattr(scorer, "requires", ())
     ]
-    return all(a is not None and a.timestamp <= existing.timestamp for a in inputs)
+    # (`astimezone`, as a timestamp put by hand may have no time zone)
+    made = existing.timestamp.astimezone(timezone.utc)
+    return all(
+        a is not None and a.timestamp.astimezone(timezone.utc) <= made for a in inputs
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -263,8 +267,11 @@ class Pipeline:
         # Pre-fetch embeddings for the selector when it asks for a space.
         sel_constraints = dict(constraints or {})
         sel_space = getattr(self.selector, "embedding_space", None)
-        if sel_space and sel_space in stores.embeddings:
-            space_store = stores.embeddings[sel_space]
+        try:  # (a space on disk that was not opened yet is not "in" the mapping)
+            space_store = stores.embeddings[sel_space] if sel_space else None
+        except KeyError:
+            space_store = None
+        if space_store is not None:
             sel_constraints["embeddings"] = {
                 r.image_id: np.asarray(space_store[r.image_id], dtype=np.float32)
                 for r in survivors

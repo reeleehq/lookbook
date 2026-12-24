@@ -99,12 +99,26 @@ class Stores:
     root: Optional[str] = None  # filesystem root, when applicable
 
 
+def _file_name(image_id: str) -> str:
+    """``image_id`` with what a file name may not have percent-encoded.
+
+    >>> _file_name("été/n° 1"), _file_name("..")
+    ('été%2Fn%C2%B0 1', '%2E%2E')
+    """
+    if set(image_id) == {"."}:
+        return image_id.replace(".", "%2E")
+    return "".join(
+        c if c.isalnum() or c in "-_. " else quote(c, safe="") for c in image_id
+    )
+
+
 def _make_embeddings_dict(root: Optional[str]) -> MutableMapping:
     """Top-level mapping of space_id -> per-space embedding store.
 
     In memory without a `root`. With one, each space has its own folder of JSON
     files that hold the raw lists, `<root>/embeddings/<space_id>/`, opened when the
-    space is first asked for. An image id may hold any character.
+    space is first asked for. An image id may hold any character: those that a file
+    name may not have are percent-encoded.
     """
     if root is None:
         return {}
@@ -113,7 +127,7 @@ def _make_embeddings_dict(root: Optional[str]) -> MutableMapping:
         def __missing__(self, space_id):
             store = wrap_kvs(
                 JsonFiles(subdir(subdir(root, "embeddings"), space_id)),
-                key_encoder=lambda image_id: quote(image_id, safe=""),
+                key_encoder=_file_name,
                 key_decoder=unquote,
             )
             self[space_id] = store

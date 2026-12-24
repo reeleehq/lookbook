@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from lookbook.base import Annotation
 from lookbook import (
     InteractiveDecision,
     PathImageRef,
@@ -224,7 +225,70 @@ def test_the_inputs_of_the_inputs_are_made_too(photos, monkeypatch):
     monkeypatch.setattr(real, "score", lambda self, ref, manifest: box)
     stores = _in_memory()
     assert score(photos[0], metric_id="face_quality", stores=stores) > 0
-    assert (photos[0].image_id, "face_area") in stores.manifest
+    made = {metric_id for _, metric_id in stores.manifest}
+    assert {"face_area", "resolution"} <= made  # `resolution` is read by `face_area`
+
+
+def test_a_derived_input_made_otherwise_is_used(photos):
+    ref = photos[0]
+    stores = _in_memory()
+    faces = ("resolution", "mock_face", "face_area")
+    curate([ref], k=1, scorer_ids=faces, stores=stores)
+    key = (ref.image_id, "face_area")
+    small = {**stores.manifest[key].value, "fraction": 0.01}
+    by_hand = replace(stores.manifest[key], value=small, config_hash="by-hand")
+    stores.manifest[key] = by_hand
+    score(ref, metric_id="face_quality", stores=stores)
+    assert stores.manifest[key] is by_hand
+
+
+def test_a_derived_input_is_made_again_when_its_own_input_changed(photos):
+    ref = photos[0]
+    stores = _in_memory()
+    faces = ("resolution", "mock_face", "face_area")
+    curate([ref], k=1, scorer_ids=faces, stores=stores)
+    assert score(ref, metric_id="face_quality", stores=stores) > 0
+    no_face = ("mock_face", {"simulate_no_face": True})
+    curate([ref], k=1, scorer_ids=(no_face,), stores=stores)
+    assert score(ref, metric_id="face_quality", stores=stores) == 0
+
+
+def test_a_derived_score_without_its_inputs_is_not_kept(photos):
+    """An older version could store one: a quality of 0 for want of a face."""
+    ref = photos[0]
+    stores = _in_memory()
+    curate([ref], k=1, scorer_ids=("resolution", "mock_face"), stores=stores)
+    own = registry.scorers.get("face_quality")
+    old = Annotation(ref.image_id, "face_quality", 0.0, config_hash=own.config_hash)
+    stores.manifest[(ref.image_id, "face_quality")] = old
+    assert score(ref, metric_id="face_quality", stores=stores) > 0
+
+
+@pytest.mark.parametrize("zone", [None, timezone.utc])
+def test_an_input_as_old_as_the_older_value(photos, zone):
+    ref = photos[0]
+    stores = _in_memory()
+    faces = ("resolution", "mock_face", "face_area")
+    curate([ref], k=1, scorer_ids=faces, stores=stores)
+    now = datetime.now(zone)
+    bare = registry.scorers.get("face_area").config_hash
+    for metric_id in ("resolution", "face_box", "face_area"):
+        key = (ref.image_id, metric_id)
+        stores.manifest[key] = replace(stores.manifest[key], timestamp=now)
+    old = stores.manifest[key] = replace(stores.manifest[key], config_hash=bare)
+    curate([ref], k=1, scorer_ids=faces, stores=stores)
+    assert stores.manifest[key] is old
+
+
+def test_the_detector_registered_last_is_used(photos, monkeypatch):
+    class MyDetector:
+        metric_id, cost_tier, requires, config_hash = "face_box", 0, (), "mine"
+
+        def score(self, ref, manifest):
+            return registry.scorers.get("mock_face").score(ref, manifest)
+
+    monkeypatch.setitem(registry.scorers._items, "my_detector", MyDetector())
+    assert score(photos[0], metric_id="face_area")["fraction"] > 0.3
 
 
 def test_a_mock_is_given_mocks(photos):
@@ -255,6 +319,17 @@ def test_each_space_has_a_folder_and_ids_may_be_paths(photos, tmp_path, monkeypa
     assert len(list((tmp_path / "embeddings" / "mock").iterdir())) == 1
     again = get_stores(root=str(tmp_path)).embeddings["mock"]
     assert dict(again.items()) == {"shots/0": [1.0, 2.0]}
+    long = "\u56fe" * 60
+    again[long] = again[".."] = [1.0]
+    assert set(again) == {"shots/0", long, ".."}
+
+
+def test_embeddings_on_disk_are_found_without_the_embedder(photos, tmp_path):
+    root = str(tmp_path)
+    curate(photos, k=2, embedder_ids=("mock",), stores=get_stores(root=root))
+    by_variety = ("facility_location", {"embedding_space": "mock"})
+    result = curate(photos, k=2, selector_id=by_variety, stores=get_stores(root=root))
+    assert len(result.kept) == 2
 
 
 def test_http_gives_and_keeps_the_same_score(photos, tmp_path):
