@@ -204,7 +204,10 @@ Use `MixtureSelection` when the user has multiple objectives (e.g. quality
 ### Quota / constraint selector
 
 The standard pattern: bin candidates by a discrete attribute, run a
-sub-selector per bin up to that bin's quota, concatenate.
+sub-selector per bin up to that bin's share of `k`, concatenate. When the
+quotas come to more than `k`, share it out over the bins first (`_share_out`
+in `selectors/quota.py`): cutting the list at `k` would leave the last bins
+with nothing.
 
 ```python
 def select(self, candidates, manifest, k, constraints=None):
@@ -214,14 +217,14 @@ def select(self, candidates, manifest, k, constraints=None):
     for r in candidates:
         b = value_of(manifest, r.image_id, bin_attr)
         by_bin.setdefault(b, []).append(r)
+    wanted = {b: min(quota, len(by_bin[b])) for b, quota in quotas.items() if b in by_bin}
     out = []
-    for bin_name, quota in quotas.items():
-        candidates_in_bin = by_bin.get(bin_name, [])
+    for bin_name, share in _share_out(k, wanted).items():
         sub = self.inner_selector.select(
-            candidates_in_bin, manifest, k=quota, constraints=constraints
+            by_bin[bin_name], manifest, k=share, constraints=constraints
         )
         out.extend(sub)
-    return out[:k]
+    return out
 ```
 
 This composes well with any inner selector — top-K within a bin, facility

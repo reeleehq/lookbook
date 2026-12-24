@@ -41,6 +41,7 @@ result = curate(
         "resolution",  # string form, defaults
         ("blur", {"max_side": 256}),  # tuned form
         "exposure",
+        "technical_quality",  # made of the three above, 0 to 1
     ),
     filter_ids=(
         ("min_resolution", {"min_long_side": 800}),
@@ -53,8 +54,8 @@ result = curate(
         "facility_location",
         {
             "embedding_space": "dinov2_base",
-            "quality_metric_id": "blur",
-            "weight_quality": 0.05,
+            "quality_metric_id": "technical_quality",
+            "weight_quality": 1.0,
             "weight_diversity": 1.0,
         },
     ),
@@ -103,7 +104,7 @@ The most-tuned defaults, by plugin id:
 | Selector | Most-tuned kwargs |
 |---|---|
 | `top_k` | `metric_id` (which annotation to rank by), `descending=True` |
-| `facility_location` | `embedding_space`, `quality_metric_id`, `weight_quality` (0.0–1.0), `weight_diversity` (typically 1.0) |
+| `facility_location` | `embedding_space`, `quality_metric_id`, `weight_quality` (0.0, no say, to about 1.0), `weight_diversity` (typically 1.0) |
 | `quota` | `bin_metric_id` (e.g. `"head_pose.yaw_bin"`), `inner_selector_id`, `inner_overrides`, `strict` |
 
 ## The "what-if reweighting" pattern

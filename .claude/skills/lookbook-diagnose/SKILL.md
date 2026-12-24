@@ -122,8 +122,8 @@ If the user is unhappy with a curated set, a high `underrepresented_clusters`
 count usually means one of:
 
 1. **The selector's `weight_quality` is too high.** It's prioritizing
-   high-quality images over diverse ones; lower it (try 0.1–0.3 instead
-   of 0.5+).
+   high-quality images over diverse ones; lower it (the recipes have 1.0:
+   try 0.3).
 2. **The candidate pool is genuinely lopsided.** Most candidates are in
    one or two clusters, so the selector picks from there. The user needs
    more variety in their input, not a different selector.

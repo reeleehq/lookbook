@@ -64,10 +64,12 @@ def test_the_unit_scale_of_odd_values():
     scaled = _on_unit_scale([10, 20, inf, -inf, nan, None, "", {}]).tolist()
     assert scaled == [0.5, 1, 1, 0, 0, 0, 0, 0]
     assert _on_unit_scale([0.5, 1.0000001]).tolist() == pytest.approx([0.5, 1])
+    assert _on_unit_scale([300, None]).tolist() == [1, 0]
 
 
 @pytest.mark.parametrize("recipe", ["diverse", "diverse_clip"])
 def test_the_diverse_recipes_take_the_sharper_frame_of_each_scene(recipe):
+    """Of the last scene too, whose frames are all softer than the others."""
     kwargs = RECIPES[recipe]["selector"][1]
     rng = np.random.default_rng(0)
     scenes = np.eye(5)
@@ -79,7 +81,7 @@ def test_the_diverse_recipes_take_the_sharper_frame_of_each_scene(recipe):
             refs.append(ref)
             vector = scenes[scene] + rng.normal(0, 0.01, 5)
             embeddings[ref.image_id] = vector
-            quality = 0.9 if frame == 6 else 0.6
+            quality = (0.9 if frame == 6 else 0.6) - (0.4 if scene == 4 else 0)
             annotation = Annotation(
                 image_id=ref.image_id,
                 metric_id=kwargs["quality_metric_id"],
