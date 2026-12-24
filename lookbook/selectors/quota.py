@@ -15,6 +15,9 @@ Typical use for character LoRAs:
     # via curate(...)
     constraints = {"quotas": {"front": 8, "three_quarter": 5, "profile": 3, "back": 1}}
 
+When the quotas ask for more than K images, K is shared out over the bins in
+proportion to what each can give (its quota, or its survivors when there are fewer).
+
 If a bin doesn't reach its quota (not enough survivors there), the deficit
 falls back to the highest-quality survivors from any bin so the kept-set
 size still hits K when possible. Set `strict=True` to disable that fallback.
@@ -55,6 +58,26 @@ def _bin_for(manifest: Manifest, image_id: str, bin_metric_id: str) -> Any:
         ann_value = value_of(manifest, image_id, head)
         return _resolve_path(ann_value, tail)
     return value_of(manifest, image_id, bin_metric_id)
+
+
+def _share_out(k: int, wanted: Mapping[Any, int]) -> dict:
+    """At most ``k`` over the bins, in proportion to ``wanted``, never above it.
+
+    What rounding down leaves goes to the largest remainders, then to the first bins.
+
+    >>> _share_out(8, {"front": 8, "three_quarter": 5, "profile": 3})
+    {'front': 4, 'three_quarter': 3, 'profile': 1}
+    >>> _share_out(20, {"front": 8, "profile": 3})
+    {'front': 8, 'profile': 3}
+    """
+    total = sum(wanted.values())
+    if total <= k:
+        return dict(wanted)
+    shares = {b: k * n // total for b, n in wanted.items()}
+    by_remainder = sorted(wanted, key=lambda b: -(k * wanted[b] % total))
+    for b in by_remainder[: k - sum(shares.values())]:
+        shares[b] += 1
+    return shares
 
 
 @dataclass
@@ -99,13 +122,17 @@ class QuotaSelector:
         kept_ids: set = set()
 
         # Iterate quotas in declaration order (Python 3.7+ dicts preserve order).
-        for bin_label, quota in quotas.items():
-            if quota <= 0:
+        wanted = {
+            b: min(int(quota), len(by_bin[b]))
+            for b, quota in quotas.items()
+            if quota > 0 and b in by_bin
+        }
+        for bin_label, share in _share_out(k, wanted).items():
+            if not share:
                 continue
-            pool = by_bin.get(bin_label, [])
-            if not pool:
-                continue
-            chosen = inner.select(pool, manifest, k=quota, constraints=constraints)
+            chosen = inner.select(
+                by_bin[bin_label], manifest, k=share, constraints=constraints
+            )
             for r in chosen:
                 if r.image_id not in kept_ids:
                     kept.append(r)

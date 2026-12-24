@@ -12,6 +12,16 @@ from lookbook import curate as _curate, get_stores, registry
 from lookbook import profiles as _profiles
 
 
+# The metrics that the filters read, and the one that ranks what they let through.
+_FUNNEL_SCORERS = (
+    "resolution",
+    "file_hash",
+    "phash",
+    "blur",
+    "exposure",
+    "technical_quality",
+)
+
 # A handful of named recipes — sensible bundles of scorers + filters that
 # users (and agents) can invoke without having to know the metric ids.
 RECIPES = {
@@ -23,7 +33,7 @@ RECIPES = {
         "diagnose_clusters": 0,
     },
     "funnel": {
-        "scorers": ["resolution", "file_hash", "phash", "blur", "exposure"],
+        "scorers": [*_FUNNEL_SCORERS],
         "embedders": [],
         "filters": [
             "min_resolution",
@@ -32,12 +42,12 @@ RECIPES = {
             "no_exact_duplicate",
             "no_near_duplicate",
         ],
-        "selector": "top_k",
+        "selector": ["top_k", {"metric_id": "technical_quality"}],
         "diagnose_clusters": 0,
     },
     "funnel_relaxed": {
         # Same as funnel but with looser thresholds for typical phone photos.
-        "scorers": ["resolution", "file_hash", "phash", "blur", "exposure"],
+        "scorers": [*_FUNNEL_SCORERS],
         "embedders": [],
         "filters": [
             ["min_resolution", {"min_long_side": 512}],
@@ -46,13 +56,13 @@ RECIPES = {
             "no_exact_duplicate",
             ["no_near_duplicate", {"max_distance": 8}],
         ],
-        "selector": "top_k",
+        "selector": ["top_k", {"metric_id": "technical_quality"}],
         "diagnose_clusters": 0,
     },
     "diverse": {
         # Phase 2: cheap funnel + DINOv2 embeddings + facility-location.
         # Pulls torch + transformers; downloads ~350MB on first use.
-        "scorers": ["resolution", "file_hash", "phash", "blur", "exposure"],
+        "scorers": [*_FUNNEL_SCORERS],
         "embedders": ["dinov2"],
         "filters": [
             "min_resolution",
@@ -65,7 +75,7 @@ RECIPES = {
             "facility_location",
             {
                 "embedding_space": "dinov2_base",
-                "quality_metric_id": "blur",
+                "quality_metric_id": "technical_quality",
                 "weight_quality": 0.05,
                 "weight_diversity": 1.0,
             },
@@ -75,7 +85,7 @@ RECIPES = {
     "diverse_clip": {
         # Same as `diverse` but uses CLIP (semantic similarity) instead of
         # DINOv2 (visual similarity). ~150MB download on first use.
-        "scorers": ["resolution", "file_hash", "phash", "blur", "exposure"],
+        "scorers": [*_FUNNEL_SCORERS],
         "embedders": ["clip"],
         "filters": [
             "min_resolution",
@@ -88,7 +98,7 @@ RECIPES = {
             "facility_location",
             {
                 "embedding_space": "clip_vit_b32",
-                "quality_metric_id": "blur",
+                "quality_metric_id": "technical_quality",
                 "weight_quality": 0.05,
                 "weight_diversity": 1.0,
             },
